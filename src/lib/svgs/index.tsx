@@ -384,7 +384,7 @@ export const EyeOffIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
-export const ChevronLeftIcon =({ className }: { className?: string }) => (
+export const ChevronLeftIcon = ({ className }: { className?: string }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 18 18"
@@ -628,6 +628,25 @@ export const UsdcIcon = ({ size = 16 }: { size?: number } = {}) => (
       fill="#fff"
       strokeWidth="0.5"
       d="M6.446 12.249c-2.377-.85-3.596-3.49-2.712-5.827a4.5 4.5 0 0 1 2.712-2.701c.122-.06.183-.152.183-.304v-.425c0-.12-.061-.212-.183-.242-.03 0-.091 0-.122.03a5.45 5.45 0 0 0-3.565 6.859 5.47 5.47 0 0 0 3.565 3.55c.122.061.244 0 .274-.121.03-.03.03-.061.03-.121v-.425c0-.091-.09-.212-.182-.273m3.23-9.468c-.122-.062-.244 0-.274.12-.03.031-.03.062-.03.122v.425c0 .122.09.243.182.304 2.377.85 3.596 3.49 2.712 5.826a4.5 4.5 0 0 1-2.712 2.701c-.122.06-.182.152-.182.304v.424c0 .122.06.213.182.243.03 0 .092 0 .122-.03a5.447 5.447 0 0 0 3.565-6.858A5.51 5.51 0 0 0 9.676 2.78"
+    ></path>
+  </svg>
+);
+
+export const RightArrowIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="14"
+    height="14"
+    fill="none"
+    viewBox="0 0 14 14"
+  >
+    <path
+      stroke="#fff"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeOpacity="0.4"
+      strokeWidth="1.167"
+      d="m8.167 10.5 3.5-3.5-3.5-3.5M11.083 7h-8.75"
     ></path>
   </svg>
 );
