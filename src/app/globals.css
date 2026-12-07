@@ -171,6 +171,7 @@
   --font-monument: var(--font-monument-grotesk);
   --font-monument-mono: var(--font-monument-grotesk-mono);
   --font-monument-semi-mono: var(--font-monument-grotesk-semi-mono);
+  --font-allo: var(--font-allo-variable);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);

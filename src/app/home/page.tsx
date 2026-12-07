@@ -4,6 +4,10 @@ import { LandingThemeScript } from "@/components/home/landing-theme";
 import { LANDING_ID } from "@/lib/constants/landing";
 import Section1 from "@/components/home/section1";
 import React from "react";
+import Section2 from "@/components/home/section2";
+import Footer from "@/components/home/footer";
+import Leaderboard from "@/components/home/leaderboard";
+import Section3 from "@/components/home/section3";
 
 export default function Page() {
   return (
@@ -11,7 +15,7 @@ export default function Page() {
     // hydration, hence suppressHydrationWarning
     <div
       id={LANDING_ID}
-      className="landing min-h-screen w-full py-8 bg-(--landing-bg)"
+      className="landing min-h-screen w-full pt-8 bg-(--landing-bg)"
       suppressHydrationWarning
     >
       <LandingThemeScript />
@@ -25,6 +29,10 @@ export default function Page() {
         </div>
         <Hero />
         <Section1 />
+        <Section2 />
+        <Section3 />
+        <Leaderboard />
+        <Footer />
       </div>
     </div>
   );

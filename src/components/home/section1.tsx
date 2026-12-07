@@ -22,7 +22,7 @@ const copy: InkSegment[] = [
 
 const Section1 = () => {
   return (
-    <section className="max-w-287.75 mx-auto mt-65 mb-63 font-monument">
+    <section className="max-w-287.75 mx-auto mt-65  font-monument">
       {/* The ticket flows inline after the text, so the type styles live on a div:
           the ticket is built from divs, which can't sit inside a <p> */}
       <ScrollInk

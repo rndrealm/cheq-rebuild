@@ -92,6 +92,14 @@ const monumentGroteskSemiMono = localFont({
   src: "../../public/fonts/Monument_Grotesk/MonumentGrotesk-Semi-Mono.otf",
 });
 
+const allo = localFont({
+  variable: "--font-allo-variable",
+  display: "swap",
+  src: "../../public/fonts/AlloVariable.ttf",
+  weight: "100 900",
+  style: "normal",
+});
+
 export const metadata: Metadata = {
   title: "Cheq",
   description:
@@ -113,6 +121,7 @@ export default function RootLayout({
         monumentGrotesk.variable,
         monumentGroteskMono.variable,
         monumentGroteskSemiMono.variable,
+        allo.variable,
         "h-full antialiased",
       )}
     >
