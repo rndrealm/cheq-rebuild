@@ -55,7 +55,9 @@ export const ThemeToggle = () => {
   }, []);
 
   const toggle = () => {
-    const dark = !document.getElementById(LANDING_ID)?.classList.contains("dark");
+    const dark = !document
+      .getElementById(LANDING_ID)
+      ?.classList.contains("dark");
     setDark(dark);
     try {
       localStorage.setItem(STORAGE_KEY, dark ? "dark" : "light");
@@ -66,7 +68,7 @@ export const ThemeToggle = () => {
     <button
       type="button"
       aria-label="Toggle dark mode"
-      className="cursor-pointer rounded-[8px] p-3 text-(--landing-muted) outline-none focus-visible:ring-2 focus-visible:ring-(--landing-muted)/40"
+      className="cursor-pointer hidden rounded-[8px] p-3 text-(--landing-muted) outline-none focus-visible:ring-2 focus-visible:ring-(--landing-muted)/40"
       onClick={toggle}
     >
       {/* Picked by CSS, so it's right from the first paint and never mismatches */}
