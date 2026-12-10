@@ -2,13 +2,16 @@
 
 import { useState } from "react";
 import { signIn } from "@/lib/auth-client";
-import { AppRoutes } from "@/lib/routes";
 
 /**
- * Starts Better Auth's Google sign-in (which redirects away to Google). Fails
- * with an error until the backend has the Google provider configured.
+ * Starts Better Auth's Google sign-in (which redirects away to Google, then
+ * back to `callbackURL`). Fails with an error until the backend has the Google
+ * provider configured.
  */
-export function useGoogleSignIn(onError: (message: string) => void) {
+export function useGoogleSignIn(
+  onError: (message: string) => void,
+  callbackURL: string,
+) {
   const [pending, setPending] = useState(false);
 
   async function start() {
@@ -16,7 +19,7 @@ export function useGoogleSignIn(onError: (message: string) => void) {
     try {
       const { error } = await signIn.social({
         provider: "google",
-        callbackURL: AppRoutes.home.path,
+        callbackURL,
       });
       if (error) {
         onError(error.message ?? "Couldn't sign in with Google");

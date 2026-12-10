@@ -8,6 +8,7 @@ import type { Id } from "../../../../../convex/_generated/dataModel";
 import { useUser } from "@/components/providers/user-provider";
 import { Button } from "@/components/ui/button";
 import { cn, simpleHash } from "@/lib/utils";
+import { AppRoutes } from "@/lib/routes";
 import {
   getStatusConfig,
   getBetDescription,
@@ -52,7 +53,7 @@ export default function BetDetailPage() {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-4">
         <p className="text-base font-semibold text-fg-300">Bet not found</p>
-        <Button variant="secondary" onClick={() => router.push("/")}>
+        <Button variant="secondary" onClick={() => router.push(AppRoutes.home.path)}>
           Back to Feed
         </Button>
       </div>

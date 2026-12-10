@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useConvex } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
 import { authClient, signIn, signUp } from "@/lib/auth-client";
-import { AppRoutes } from "@/lib/routes";
+import { NEXT_PARAM, afterSignInPath } from "@/lib/routes";
 import { AuthScene } from "@/components/auth/auth-scene";
 import { AuthPill, EnterSubmits, PillField } from "@/components/auth/auth-field";
 import { AuthSlot, SlotText } from "@/components/auth/auth-slot";
@@ -72,6 +72,8 @@ function AsEmail({ lead, email }: { lead: string; email: string }) {
 export default function AuthPage() {
   const router = useRouter();
   const convex = useConvex();
+  // Where signing in leads: the page that sent the user here, else the dashboard
+  const destination = afterSignInPath(useSearchParams().get(NEXT_PARAM));
   // The email, the username and what the check found are kept in session
   // storage (they survive a refresh or Back/Forward); passwords never are
   const {
@@ -98,7 +100,7 @@ export default function AuthPage() {
   const [password, setPassword] = useState("");
   const { error, setError } = useStepError<AuthStep>(step);
   const [loading, setLoading] = useState(false);
-  const google = useGoogleSignIn(setError);
+  const google = useGoogleSignIn(setError, destination);
   // Shows the disabled button's reason after Enter on a password that doesn't
   // meet the rules yet
   const [reasonShown, flashReason] = useReasonFlash();
@@ -123,7 +125,7 @@ export default function AuthPage() {
     }
     // Spinner on until the dashboard takes over. The stored email stays, so
     // it's offered again after sign-out.
-    router.push(AppRoutes.home.path);
+    router.push(destination);
     return true;
   }
 
@@ -200,7 +202,7 @@ export default function AuthPage() {
   // Welcome's Continue: on to the dashboard, spinner on until it takes over
   function enterApp() {
     setLoading(true);
-    router.push(AppRoutes.home.path);
+    router.push(destination);
   }
 
   function goBack() {
