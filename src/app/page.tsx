@@ -1,7 +1,5 @@
 import { Header } from "@/components/home/header";
 import { Hero } from "@/components/home/hero";
-import { LandingThemeScript } from "@/components/home/landing-theme";
-import { LANDING_ID } from "@/lib/constants/landing";
 import Section1 from "@/components/home/section1";
 import React from "react";
 import Section2 from "@/components/home/section2";
@@ -11,14 +9,8 @@ import Section3 from "@/components/home/section3";
 
 export default function Page() {
   return (
-    // .landing scopes the page's palette; the theme script may add .dark before
-    // hydration, hence suppressHydrationWarning
-    <div
-      id={LANDING_ID}
-      className="landing min-h-screen w-full pt-4 sm:pt-8 bg-(--landing-bg)"
-      suppressHydrationWarning
-    >
-      <LandingThemeScript />
+    // .landing scopes the page's palette
+    <div className="landing min-h-screen w-full pt-4 sm:pt-8 bg-(--landing-bg)">
       <Header />
 
       <div className="flex flex-col mt-16 sm:mt-24 md:mt-32">
