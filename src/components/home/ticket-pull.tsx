@@ -79,9 +79,10 @@ export const TicketPull = () => {
           open ? "Pull to put the early pass away" : "Pull to reveal early pass"
         }
         // Hidden until the pointer enters the interaction (or it has keyboard focus).
-        // Always shown on touch screens, which have no hover to reveal it.
+        // Always shown on touch screens, which have no hover to reveal it, and
+        // given an invisible 44x46px hit area there (the bar is only 8px wide).
         className={cn(
-          "absolute top-2.75 z-40 h-10.5 w-2 cursor-grab touch-pan-y rounded-[30px] opacity-0 outline-none group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[#ff5b00]/50 active:cursor-grabbing pointer-coarse:opacity-100",
+          "absolute top-2.75 z-40 h-10.5 w-2 cursor-grab touch-pan-y rounded-[30px] opacity-0 outline-none group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[#ff5b00]/50 active:cursor-grabbing pointer-coarse:opacity-100 pointer-coarse:after:absolute pointer-coarse:after:-inset-x-4.5 pointer-coarse:after:-inset-y-0.5 pointer-coarse:after:content-['']",
           dragging && "opacity-100",
         )}
         style={{ x: pull }}
