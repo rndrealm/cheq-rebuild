@@ -480,9 +480,8 @@ export const LandingAvatarIcon = ({ size = 64 }: { size?: number }) => (
     className="inline-block"
   >
     <rect width="64" height="64" fill={LANDING_AVATAR_BG} rx="14"></rect>
-    {/* Themeable via --landing-avatar-fg (white in the landing page's dark mode) */}
     <path
-      fill={`var(--landing-avatar-fg, ${LANDING_AVATAR_FG})`}
+      fill={LANDING_AVATAR_FG}
       d={LANDING_AVATAR_PATH}
     ></path>
   </svg>

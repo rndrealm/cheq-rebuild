@@ -1,7 +1,5 @@
-"use client";
 import React from "react";
 import Link from "next/link";
-import { ThemeToggle } from "@/components/home/landing-theme";
 
 // On touch screens the links' hit areas are 44px tall, the recommended minimum,
 // without changing how they look
@@ -18,7 +16,6 @@ export function Header() {
         </div>
 
         <nav className="flex items-center">
-          <ThemeToggle />
           <Link href="#" className={TAP_TARGET}>
             <p className="text-(--landing-muted) text-caption leading-[100%] tracking-normal p-3 font-display">
               About
