@@ -15,15 +15,15 @@ export default function Page() {
     // hydration, hence suppressHydrationWarning
     <div
       id={LANDING_ID}
-      className="landing min-h-screen w-full pt-8 bg-(--landing-bg)"
+      className="landing min-h-screen w-full pt-4 sm:pt-8 bg-(--landing-bg)"
       suppressHydrationWarning
     >
       <LandingThemeScript />
       <Header />
 
-      <div className="flex flex-col mt-32 ">
-        <div className="max-w-149.25 mx-auto w-full">
-          <h1 className="font-geist font-medium text-display leading-16 tracking-[-2.4%] text-center text-(--landing-heading)">
+      <div className="flex flex-col mt-16 sm:mt-24 md:mt-32">
+        <div className="max-w-149.25 mx-auto w-full px-4 mb-8 sm:mb-12 md:mb-16">
+          <h1 className="font-geist font-medium text-4xl leading-10 sm:text-[44px] sm:leading-12 md:text-display md:leading-16 tracking-[-2.4%] text-center text-(--landing-heading)">
             Make predictions based on the market
           </h1>
         </div>

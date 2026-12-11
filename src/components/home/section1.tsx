@@ -11,7 +11,8 @@ const copy: InkSegment[] = [
   { text: "product made ", strong: true },
   {
     element: (
-      <span className="relative -top-1 inline-block">
+      // The icon has a fixed size, so it's scaled with the text here
+      <span className="relative -top-1 inline-block [&>svg]:size-10 sm:[&>svg]:size-12 md:[&>svg]:size-16">
         <LandingAvatarIcon />
       </span>
     ),
@@ -22,18 +23,22 @@ const copy: InkSegment[] = [
 
 const Section1 = () => {
   return (
-    <section className="max-w-287.75 mx-auto mt-65  font-monument">
-      {/* The ticket flows inline after the text, so the type styles live on a div:
-          the ticket is built from divs, which can't sit inside a <p> */}
-      <ScrollInk
-        segments={copy}
-        className="text-display leading-17 tracking-[-2.2%] font-normal"
-      >
-        {" "}
-        <span className="inline-block relative top-4">
-          <TicketPull />
-        </span>
-      </ScrollInk>
+    // The padding keeps the text off the screen edges until it's narrower than
+    // the viewport
+    <section className="px-4 sm:px-6 mt-24 sm:mt-32 lg:mt-65 font-monument">
+      <div className="max-w-287.75 mx-auto">
+        {/* The ticket flows inline after the text, so the type styles live on a div:
+            the ticket is built from divs, which can't sit inside a <p> */}
+        <ScrollInk
+          segments={copy}
+          className="text-[32px] leading-10 sm:text-[44px] sm:leading-13 md:text-display md:leading-17 tracking-[-2.2%] font-normal"
+        >
+          {" "}
+          <span className="inline-block relative top-2 md:top-4">
+            <TicketPull />
+          </span>
+        </ScrollInk>
+      </div>
     </section>
   );
 };

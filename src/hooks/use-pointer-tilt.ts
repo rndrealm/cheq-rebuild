@@ -6,7 +6,7 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
-import { type RefObject, useEffect } from "react";
+import { type RefObject, useEffect, useSyncExternalStore } from "react";
 
 type PointerTiltOptions = {
   // Follow the cursor only while true; settles back flat otherwise
@@ -21,8 +21,25 @@ type PointerTiltOptions = {
   centreX?: number;
 };
 
+// Whether the main input is a mouse or trackpad. Touch screens have no cursor:
+// pointermove only fires mid-touch and is cancelled once the touch scrolls, so
+// following it would just twitch the element towards each tap.
+const FINE_POINTER = "(pointer: fine)";
+const subscribeFinePointer = (onChange: () => void) => {
+  const query = window.matchMedia(FINE_POINTER);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+};
+const useFinePointer = () =>
+  useSyncExternalStore(
+    subscribeFinePointer,
+    () => window.matchMedia(FINE_POINTER).matches,
+    // No tilt until hydrated; it only follows a cursor anyway
+    () => false,
+  );
+
 /**
- * Tilts towards the cursor anywhere on the page. `tiltX`/`tiltY` are the sprung
+ * Tilts towards the cursor anywhere on the page. Stays flat on touch screens. `tiltX`/`tiltY` are the sprung
  * cursor position in -1..1 (for effects driven off the tilt, like glare);
  * `rotateX`/`rotateY` are ready to pass to `style`.
  *
@@ -39,13 +56,14 @@ export function usePointerTilt(
   const tiltY = useSpring(cursorY, spring);
   const rotateY = useTransform(tiltX, (v) => v * max);
   const rotateX = useTransform(tiltY, (v) => -v * max);
+  const follow = useFinePointer() && enabled;
 
   useEffect(() => {
     const reset = () => {
       cursorX.set(0);
       cursorY.set(0);
     };
-    if (!enabled) return reset();
+    if (!follow) return reset();
 
     // The centre in page coordinates. Measured up front rather than per move, so
     // pointermove never forces a layout; page coordinates stay valid while scrolling.
@@ -73,7 +91,7 @@ export function usePointerTilt(
       window.removeEventListener("resize", measure);
       document.documentElement.removeEventListener("pointerleave", reset);
     };
-  }, [enabled, range, centreX, ref, cursorX, cursorY]);
+  }, [follow, range, centreX, ref, cursorX, cursorY]);
 
   return { tiltX, tiltY, rotateX, rotateY };
 }

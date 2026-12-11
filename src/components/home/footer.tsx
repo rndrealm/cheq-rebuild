@@ -2,16 +2,22 @@ import { FooterAvatar, InstagramIcon, TwitterIcon } from "@/lib/svgs/landing";
 import Link from "next/link";
 import React from "react";
 
+const SOCIAL_LINK = "flex size-11 items-center justify-center lg:size-auto";
+
 const Footer = () => {
   return (
-    <footer className="bg-[#0B0B0B]">
-      <div className="max-w-287.75 mx-auto mt-30.5 mb-38.75">
-        <div className="flex items-start justify-between">
+    // The padding keeps the content off the screen edges until it's narrower
+    // than the viewport
+    <footer className="bg-[#0B0B0B] px-4 sm:px-6">
+      <div className="max-w-287.75 mx-auto mt-16 mb-16 lg:mt-30.5 lg:mb-38.75">
+        {/* Stacked on phones and tablets: the about text, then Resources and the
+            icons side by side. From lg, all three in one row. */}
+        <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
           <div>
-            <h1 className="font-medium text-lg text-white pb-4 font-allo tracking-[-0.48px]">
+            <p className="font-medium text-lg text-white pb-4 font-allo tracking-[-0.48px]">
               Cheq
-            </h1>
-            <div className="max-w-146.25 mx-auto">
+            </p>
+            <div className="max-w-146.25">
               <p className="tracking-[-0.065px] text-sm text-[#8C8C8C] font-inter leading-5">
                 Cheq was born from a simple idea: competition is more
                 interesting when there&apos;s something on the line. Built by
@@ -30,49 +36,55 @@ const Footer = () => {
               </p>
             </div>
           </div>
-          <div>
-            <h3 className="font-medium font-inter text-sm text-white leading-5 tracking-[-0.065px] pb-3">
-              Resources
-            </h3>
-            <ul className="flex flex-col gap-3">
-              <li>
-                <Link
-                  href="#"
-                  className="text-white/90 leading-5 tracking-[-0.065px] font-inter text-sm"
-                >
-                  Terms
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="#"
-                  className="text-white/90 leading-5 tracking-[-0.065px] font-inter text-sm"
-                >
-                  Privacy
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="#"
-                  className="text-white/90 leading-5 tracking-[-0.065px] font-inter text-sm"
-                >
-                  Changelog
-                </Link>
-              </li>
-            </ul>
-          </div>
+          {/* lg:contents makes these two direct children of the row above */}
+          <div className="flex items-start justify-between lg:contents">
+            <div>
+              <h3 className="font-medium font-inter text-sm text-white leading-5 tracking-[-0.065px] pb-3">
+                Resources
+              </h3>
+              <ul className="flex flex-col gap-3">
+                <li>
+                  <Link
+                    href="#"
+                    className="text-white/90 leading-5 tracking-[-0.065px] font-inter text-sm"
+                  >
+                    Terms
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="#"
+                    className="text-white/90 leading-5 tracking-[-0.065px] font-inter text-sm"
+                  >
+                    Privacy
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="#"
+                    className="text-white/90 leading-5 tracking-[-0.065px] font-inter text-sm"
+                  >
+                    Changelog
+                  </Link>
+                </li>
+              </ul>
+            </div>
 
-          <div className="flex items-center gap-3.5">
-            <Link href="#">
-              <TwitterIcon />
-            </Link>
-            <Link href="#">
-              <InstagramIcon />
-            </Link>
+            {/* On touch screens each icon gets a 44px hit area; the negative margin
+                keeps the last icon lined up with the content's right edge */}
+            <div className="flex items-center -mr-3.5 -mt-3 lg:m-0 lg:gap-3.5">
+              <Link href="#" className={SOCIAL_LINK}>
+                <TwitterIcon />
+              </Link>
+              <Link href="#" className={SOCIAL_LINK}>
+                <InstagramIcon />
+              </Link>
+            </div>
           </div>
         </div>
 
-        <div className="mt-70 flex items-end gap-38.5">
+        {/* The legal text, then the avatars; side by side from lg */}
+        <div className="mt-16 sm:mt-24 lg:mt-70 flex flex-col gap-10 lg:flex-row lg:items-end lg:gap-38.5">
           <div>
             <p className="text-xs leading-3.75 text-[#8C8C8C]">
               Cheq is a technology and skill-based gaming platform, not a bank
@@ -94,7 +106,7 @@ const Footer = () => {
               Users are responsible for their wagering activity and should only
               participate where legally permitted.
             </p>
-            <p className="text-xs leading-3.75 text-[#8C8C8C] py-6">
+            <p className="text-xs leading-3.75 text-[#8C8C8C] pt-6">
               <span className="font-medium text-white">Beta Notice: </span>The
               platform is currently in beta. Features, credit allocation,
               wagering rules, and functionality may change as we continue to
