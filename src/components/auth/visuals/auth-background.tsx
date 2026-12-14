@@ -19,6 +19,8 @@ import circlesFragmentShader from "@/shaders/auth-background/fragment-circles.gl
 
 // How long a one-stage change takes, end to end.
 const TRANSITION_SECONDS = 1.8;
+// Merging into black (the waitlist's joined state) is slower, to let it land
+const BLACK_SECONDS = 2.8;
 // A change spanning several stages (sign in goes colour -> grey, skipping
 // "lowered") takes this much longer per extra stage, rather than the full
 // TRANSITION_SECONDS each, so it doesn't drag.
@@ -31,14 +33,16 @@ const speedFor = (distance: number) =>
 
 // - colour: the colour blobs (Figma email frame)
 // - lowered: the same blobs, lowered (Figma username / password frames)
-// - grey: black blobs on white, a grey wash
-// (The shaders also have a stage 3, flat black, that no screen uses now.)
-export type AuthTone = "colour" | "lowered" | "grey";
+// - grey: black blobs on white, a grey wash (also the waitlist form)
+// - black: the blobs merge into a flat #0B0B0B page (the waitlist's joined
+//   state; drawn by the "circles" variant)
+export type AuthTone = "colour" | "lowered" | "grey" | "black";
 
 const TONE_PROGRESS: Record<AuthTone, number> = {
   colour: 0,
   lowered: 1,
   grey: 2,
+  black: 3,
 };
 
 // Two takes on the background transitions, kept side by side to compare. Both
@@ -115,9 +119,10 @@ function BackgroundPlane({
   // The canvas only renders on demand; kick it when the target changes.
   useEffect(() => {
     const current = materialRef.current?.uProgress ?? 0;
-    speedRef.current = speedFor(
-      Math.max(1, Math.abs(TONE_PROGRESS[tone] - current)),
-    );
+    speedRef.current =
+      tone === "black"
+        ? 1 / BLACK_SECONDS
+        : speedFor(Math.max(1, Math.abs(TONE_PROGRESS[tone] - current)));
     invalidate();
   }, [tone, invalidate]);
 

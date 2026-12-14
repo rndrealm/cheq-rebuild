@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { AppRoutes } from "@/lib/routes";
 
 // On touch screens the links' hit areas are 44px tall, the recommended minimum,
 // without changing how they look
@@ -21,7 +22,7 @@ export function Header() {
               About
             </p>
           </Link>
-          <Link href="#" className={TAP_TARGET}>
+          <Link href={AppRoutes.waitlist.path} className={TAP_TARGET}>
             <div className="px-3 py-2.5 bg-(--landing-cta) rounded-[8px]">
               <p className="text-(--landing-cta-fg) text-caption font-medium leading-[100%] tracking-normal font-display">
                 Join Waitlist

@@ -238,4 +238,9 @@ export default defineSchema({
     points: v.array(chartPointValidator),
     fetchedAt: v.number(),
   }).index("by_symbol_and_interval", ["symbol", "interval"]),
+
+  // People waiting for launch, one row per address (trimmed, lowercased)
+  waitlist: defineTable({
+    email: v.string(),
+  }).index("by_email", ["email"]),
 });
