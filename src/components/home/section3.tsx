@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import LearnSheet from "./learn-sheet";
+import LineArt from "./line-art/line-art";
 import { AnimatePresence } from "motion/react";
 
 const Section3 = () => {
@@ -50,8 +51,12 @@ const Section3 = () => {
               </div>
             </div>
             <div className="flex flex-col gap-5">
-              <div className="w-full h-34 bg-[#7EEB84] rounded-[30px]" />
-              <div className="w-full h-34 bg-[#847EEB] rounded-[30px]" />
+              <div className="w-full h-34 bg-[#7EEB84] rounded-[30px]">
+                <LineArt name="token" />
+              </div>
+              <div className="w-full h-34 bg-[#847EEB] rounded-[30px]">
+                <LineArt name="jf" />
+              </div>
               <div className="w-full h-34 bg-[#EB847E] rounded-[30px]" />
             </div>
             {/* No set height: the row and the grid both stretch it to the tallest
@@ -73,11 +78,6 @@ const Section3 = () => {
       </section>
 
       <LearnSheet isOpen={openLearnMore} setIsOpen={setOpenLearnMore} />
-      {/* {openLearnMore ? (
-        <AnimatePresence>
-          <LearnSheet />
-        </AnimatePresence>
-      ) : null} */}
     </>
   );
 };

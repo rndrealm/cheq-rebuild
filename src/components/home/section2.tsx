@@ -1,12 +1,8 @@
-import {
-  BaseIcon,
-  BaseLandingIcon2,
-  DownTrendIcon,
-  LandingPillIcon,
-  LandingPillIcon2,
-  LeftTrendIcon,
-} from "@/lib/svgs/landing";
 import React from "react";
+import LandingVideo from "./landing-video";
+import DirectionWheel from "./direction-wheel";
+import TimeframeRow from "./timeframe-row";
+import TimePicker from "./time-picker";
 
 const Section2 = () => {
   return (
@@ -16,11 +12,18 @@ const Section2 = () => {
       {/* Phones: a swipeable row; each card is 85% wide so the next one peeks
           in, and the row runs to the screen edges (the negative margin undoes
           the section's padding, scroll-px keeps snapped cards aligned with it).
-          From sm, a grid where cards fill their column: two columns, then four
+          The scroll row clips, so pt/-mt leaves room for the time arc above
+          the cards. From sm, a grid where cards fill their column: two columns, then four
           from lg (273px each at full width, as designed). */}
-      <div className="max-w-287.75 flex items-center gap-5 overflow-x-auto snap-x snap-mandatory -mx-4 px-4 scroll-px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden *:w-[85%] *:shrink-0 *:snap-start sm:mx-auto sm:px-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:*:w-auto lg:grid-cols-4">
+      <div className="max-w-287.75 flex items-center gap-5 pt-10 -mt-10 sm:pt-0 sm:mt-0 overflow-x-auto snap-x snap-mandatory -mx-4 px-4 scroll-px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden *:w-[85%] *:shrink-0 *:snap-start sm:mx-auto sm:px-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:*:w-auto lg:grid-cols-4">
         <div>
-          <div className="bg-[#0B0B0B05] rounded-[30px] w-full h-81" />
+          {/* Black, to match the clip's own background */}
+          <div className="bg-black rounded-[30px] w-full h-81 overflow-hidden">
+            <LandingVideo
+              src="/media/landing/cheq-coins.mp4"
+              poster="/media/landing/cheq-coins-poster.jpg"
+            />
+          </div>
           <p className="pt-2 leading-5.25 text-sm font-allo tracking-[-0.064px] max-w-47.5">
             Select from over 2000+ tokens and coins
           </p>
@@ -37,7 +40,7 @@ const Section2 = () => {
         </div>
 
         <div>
-          <div className="bg-[#0B0B0B05] rounded-[30px] w-full h-81" />
+          <DirectionWheel />
           <p className="pt-2 leading-5.25 text-sm font-allo tracking-[-0.064px] max-w-47.5">
             A range of categories to pick from against your friends
           </p>
@@ -45,28 +48,13 @@ const Section2 = () => {
 
         <div>
           <div className="flex flex-col gap-5">
-            <div className="bg-[#0B0B0B08] rounded-[30px] w-full h-38 pt-8 pb-4">
-              <p className="text-[4rem] text-[#0B0B0B99] font-allo font-extrabold text-center leading-14 tracking-[-0.221px]">
-                19:00{" "}
-                <span className="text-xs font-semibold text-[#0B0B0B66]">
-                  CAT
-                </span>
-              </p>
-              <div className="flex items-center justify-center gap-1 pt-4">
-                <BaseIcon />
-                <LeftTrendIcon />
-                <LandingPillIcon />
-              </div>
+            <div className="relative bg-[#0B0B0B08] rounded-[30px] w-full h-38 pt-8 pb-4">
+              <TimePicker initial="19:00" />
+              <TimeframeRow />
             </div>
-            <div className="bg-[#0B0B0B] rounded-[30px] w-full h-38 pt-8 pb-4">
-              <p className="text-[4rem] text-[#E5E5E5] font-allo font-extrabold text-center leading-14 tracking-[-0.221px]">
-                20:30
-              </p>
-              <div className="flex items-center justify-center gap-1 pt-4">
-                <BaseLandingIcon2 />
-                <DownTrendIcon />
-                <LandingPillIcon2 />
-              </div>
+            <div className="relative bg-[#0B0B0B] rounded-[30px] w-full h-38 pt-8 pb-4">
+              <TimePicker initial="20:30" tone="dark" />
+              <TimeframeRow tone="dark" trend="down" />
             </div>
           </div>
           <p className="pt-2 leading-5.25 text-sm font-allo tracking-[-0.064px] max-w-47.5">
