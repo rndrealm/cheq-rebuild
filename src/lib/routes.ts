@@ -3,6 +3,10 @@ export const AppRoutes = {
   landing: {
     path: "/",
   },
+  // Joining the waitlist (public)
+  waitlist: {
+    path: "/waitlist",
+  },
   // Signing in and signing up: one flow, branching on whether the email has
   // an account
   auth: {

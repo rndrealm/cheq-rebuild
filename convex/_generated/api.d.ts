@@ -41,6 +41,7 @@ import type * as rivalries from "../rivalries.js";
 import type * as seed from "../seed.js";
 import type * as tokens from "../tokens.js";
 import type * as users from "../users.js";
+import type * as waitlist from "../waitlist.js";
 
 import type {
   ApiFromModules,
@@ -82,6 +83,7 @@ declare const fullApi: ApiFromModules<{
   seed: typeof seed;
   tokens: typeof tokens;
   users: typeof users;
+  waitlist: typeof waitlist;
 }>;
 
 /**

@@ -19,6 +19,7 @@ import {
   stubVariants,
   textVariants,
 } from "@/lib/variants";
+import Image from "next/image";
 import React, { useEffect, useRef } from "react";
 
 export const TICKET_BODY_HEIGHT = 64;
@@ -31,13 +32,27 @@ const WINDOW_INSET = 4;
 const WINDOW_WIDTH = 69;
 const WINDOW_HEIGHT = 56;
 const WINDOW_RADIUS = 12;
-// Themed (globals.css): a shade off the page background, so it reads as a floor
-const FLOOR_COLOR = "var(--landing-cutout)";
-// Inner walls of the cut-out, seen on the far side as the ticket tilts. Lit from
-// above: the bottom wall faces the light, the top wall faces away from it.
-const WALL_TOP = "#b84200";
-const WALL_SIDE = "#e04f00";
-const WALL_BOTTOM = "#ff8a3d";
+// The cut-out's colours per finish. Floor: orange's is themed (globals.css),
+// a shade off the page background; holo's is black like the joined page, as
+// is its avatar's face.
+// Walls, seen on the far side as the ticket tilts, are lit from above: the
+// bottom one faces the light, the top one faces away.
+const RECESS = {
+  orange: {
+    floor: "var(--landing-cutout)",
+    face: "var(--landing-ticket-face)",
+    top: "#b84200",
+    side: "#e04f00",
+    bottom: "#ff8a3d",
+  },
+  holo: {
+    floor: "#0b0b0b",
+    face: "#0b0b0b",
+    top: "#050505",
+    side: "#141414",
+    bottom: "#2a2a2a",
+  },
+};
 // Small enough to leave floor visible on every side at full tilt
 const RECESSED_AVATAR_SIZE = 32;
 // How far below the ticket's surface the floor sits
@@ -132,9 +147,11 @@ const GlareBands = (props: Omit<Parameters<typeof GlareBand>[0], "band">) =>
 const WallStrip = ({
   edge,
   scale,
+  colour,
 }: {
   edge: "top" | "bottom";
   scale: MotionValue<number>;
+  colour: string;
 }) => (
   <motion.div
     className={cn(
@@ -143,7 +160,7 @@ const WallStrip = ({
     )}
     style={{
       height: AVATAR_DEPTH,
-      backgroundColor: edge === "top" ? WALL_TOP : WALL_BOTTOM,
+      backgroundColor: colour,
       scaleY: scale,
     }}
   />
@@ -156,10 +173,13 @@ const WallStrip = ({
 const TicketRecess = ({
   x,
   y,
+  finish,
 }: {
   x: MotionValue<number>;
   y: MotionValue<number>;
+  finish: TicketFinish;
 }) => {
+  const colours = RECESS[finish];
   const topWall = useTransform(y, (v) => Math.max(0, v) / AVATAR_DEPTH);
   const bottomWall = useTransform(y, (v) => Math.max(0, -v) / AVATAR_DEPTH);
 
@@ -173,19 +193,19 @@ const TicketRecess = ({
         width: WINDOW_WIDTH,
         height: WINDOW_HEIGHT,
         borderRadius: WINDOW_RADIUS,
-        backgroundColor: WALL_SIDE,
+        backgroundColor: colours.side,
       }}
       variants={bodyVariants}
     >
-      <WallStrip edge="top" scale={topWall} />
-      <WallStrip edge="bottom" scale={bottomWall} />
+      <WallStrip edge="top" scale={topWall} colour={colours.top} />
+      <WallStrip edge="bottom" scale={bottomWall} colour={colours.bottom} />
       {/* Soft rim shadow removed for now. To restore, overlay a static div on the
           window with box-shadow: inset 0 3px 5px rgba(0,0,0,0.3), inset 0 0 2px rgba(0,0,0,0.25) */}
       <motion.div
         className="absolute inset-0"
         style={{
           borderRadius: WINDOW_RADIUS,
-          backgroundColor: FLOOR_COLOR,
+          backgroundColor: colours.floor,
           x,
           y,
         }}
@@ -208,7 +228,7 @@ const TicketRecess = ({
               outline path. */}
           <path
             d={LANDING_AVATAR_FACE_PATH}
-            fill="var(--landing-ticket-face)"
+            fill={colours.face}
           />
           <path d={LANDING_AVATAR_PATH} fill="#00a4ff" />
         </motion.svg>
@@ -251,6 +271,61 @@ const TicketWindowAvatar = ({
 
 export type TicketCutout = "recess" | "through";
 
+// "holo" is the waitlist's joined pass: black with a rainbow sheen, pale
+// dashed stub. Switches instantly; the waitlist flips the ticket to hide it.
+export type TicketFinish = "orange" | "holo";
+
+const HOLO_SHEEN =
+  "linear-gradient(270deg, rgba(255,105,201,0.25) 0%, rgba(167,122,255,0.25) 12.5%, rgba(72,217,255,0.25) 25%, rgba(67,233,176,0.25) 38%, rgba(229,239,105,0.25) 51%, rgba(255,183,107,0.25) 64%, rgba(255,114,189,0.25) 77%, rgba(255,255,255,0.25) 100%)";
+const HOLO_SHEEN_ANGLED =
+  "linear-gradient(-62.85deg, rgba(255,105,201,0.25) 10.312%, rgba(167,122,255,0.25) 4.1974%, rgba(72,217,255,0.25) 18.707%, rgba(67,233,176,0.25) 33.797%, rgba(229,239,105,0.25) 48.887%, rgba(255,183,107,0.25) 63.977%, rgba(255,114,189,0.25) 79.066%, rgba(255,255,255,0.25) 105.76%)";
+// Blurred glows from the design; `inset` is each image's blur overhang
+const HOLO_GLOWS = [
+  { n: 1, left: -123, top: -44, inset: "-39.82% -17.58%", blend: "screen" },
+  { n: 2, left: -1, top: -1, inset: "-39.82% -17.58%", blend: "screen" },
+  { n: 3, left: -39, top: -44, inset: "-39.82% -17.58%", blend: "screen" },
+  { n: 4, left: -35, top: 31, inset: "-35.4% -15.63%", blend: "screen" },
+  { n: 5, left: -39, top: -26, inset: "-70.8% -31.25%", blend: "soft-light" },
+] as const;
+
+// Always rendered (hidden by opacity) so its images are loaded before a swap
+const HoloBody = ({ shown }: { shown: boolean }) => (
+  <div
+    aria-hidden
+    className={cn(
+      "absolute inset-0 overflow-hidden rounded-[14px] bg-black",
+      !shown && "opacity-0",
+    )}
+  >
+    <div
+      className="absolute -top-px -left-px h-16 w-34.5 mix-blend-screen"
+      style={{ backgroundImage: HOLO_SHEEN }}
+    />
+    <div className="absolute inset-0" style={{ backgroundImage: HOLO_SHEEN }} />
+    {HOLO_GLOWS.map((g) => (
+      <div
+        key={g.n}
+        className="absolute h-28.25 w-64"
+        style={{ left: g.left, top: g.top, mixBlendMode: g.blend }}
+      >
+        <div className="absolute" style={{ inset: g.inset }}>
+          <Image
+            src={`/media/waitlist/holo-${g.n}.svg`}
+            alt=""
+            fill
+            unoptimized
+          />
+        </div>
+      </div>
+    ))}
+    <div
+      className="absolute -top-px -left-px h-16 w-34.5 mix-blend-screen blur-[1.5px]"
+      style={{ backgroundImage: HOLO_SHEEN_ANGLED }}
+    />
+    <div className="absolute inset-0 rounded-[14px] border border-[#362c14]" />
+  </div>
+);
+
 const VerticalText = ({
   children,
   className,
@@ -279,21 +354,26 @@ const VerticalText = ({
  * behind the ticket, with `windowAvatar` floating in it (sized
  * TICKET_WINDOW_AVATAR_SIZE).
  *
+ * `finish` sets its look.
+ *
  * Sized h-16 x w-45; position it with `className`.
  */
 export const Ticket = ({
   open,
   cutout = "recess",
   windowAvatar,
+  finish = "orange",
   className,
   style,
 }: {
   open: boolean;
   cutout?: TicketCutout;
   windowAvatar?: React.ReactNode;
+  finish?: TicketFinish;
   className?: string;
   style?: React.CSSProperties;
 }) => {
+  const holo = finish === "holo";
   // Doesn't rotate itself (its tilt wrapper does), so it's safe to measure
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -358,7 +438,7 @@ export const Ticket = ({
       >
         {/* Painted first, so the body's frame sits over it around the window */}
         {cutout === "recess" ? (
-          <TicketRecess x={recessX} y={recessY} />
+          <TicketRecess x={recessX} y={recessY} finish={finish} />
         ) : (
           <TicketWindowAvatar x={recessX} y={recessY}>
             {windowAvatar}
@@ -371,6 +451,7 @@ export const Ticket = ({
           style={windowMaskStyle}
           variants={bodyVariants}
         >
+          <HoloBody shown={holo} />
           <motion.div
             className="absolute top-1 left-19 flex flex-col gap-4.5 text-white"
             variants={textVariants}
@@ -409,8 +490,18 @@ export const Ticket = ({
           className="absolute top-0 left-34.5 z-10 h-16 overflow-hidden rounded-[14px] bg-[#ff5b00] font-medium text-[7px] leading-1.75 tracking-[-0.168px]"
           variants={stubVariants}
         >
+          <div
+            aria-hidden
+            className={cn(
+              "absolute inset-0 rounded-[14px] border border-dashed border-black bg-[#e0e0e0]",
+              !holo && "opacity-0",
+            )}
+          />
           <motion.div
-            className="absolute top-1.25 left-1.25 flex w-4.25 flex-col gap-1 text-white"
+            className={cn(
+              "absolute top-1.25 left-1.25 flex w-4.25 flex-col gap-1",
+              holo ? "text-[#0b0b0b]" : "text-white",
+            )}
             variants={textVariants}
           >
             <span>
