@@ -7,7 +7,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { RightArrowIcon } from "@/lib/svgs";
-import { Sheet, SheetContent } from "../ui/sheet";
+import { Sheet, SheetContent, SheetTitle } from "../ui/sheet";
 
 const learnData = [
   {
@@ -50,9 +50,10 @@ const LearnSheet = ({ isOpen, setIsOpen }: IProps) => {
               narrower than the viewport */}
           <div className="px-4 sm:px-6">
             <div className="max-w-287.75 mx-auto pt-8 pb-16 sm:pb-24 lg:pt-11.25 lg:pb-36.5">
-              <h3 className="text-lg font-semibold font-allo tracking-[-0.432px] text-white pb-9">
+              {/* SheetTitle names the dialog for screen readers */}
+              <SheetTitle className="text-lg font-semibold font-allo tracking-[-0.432px] text-white pb-9">
                 Understanding Cheq credits
-              </h3>
+              </SheetTitle>
               <div className="max-w-222.25">
                 <p className="text-[#EDEDED] text-sm font-allo leading-5.25 tracking-[-0.064px]">
                   Credits are Cheq&lsquo;s in-platform currency, used to make
@@ -80,13 +81,17 @@ const LearnSheet = ({ isOpen, setIsOpen }: IProps) => {
                 <div className="border-b border-b-[#1E1E1E] py-5 flex items-center justify-between">
                   <input
                     type="text"
+                    aria-label="Ask us anything"
                     placeholder=" Ask Us anything"
                     // 16px on phones: iOS Safari zooms the page in on inputs
                     // with smaller text
                     className="text-base sm:text-sm font-allo text-[#EDEDED] leading-6 tracking-[-0.064px] flex-1 outline-none"
                   />
 
-                  <RightArrowIcon />
+                  {/* Sending isn't built yet, so the arrow is only a picture */}
+                  <span aria-hidden className="flex">
+                    <RightArrowIcon />
+                  </span>
                 </div>
               </div>
             </div>

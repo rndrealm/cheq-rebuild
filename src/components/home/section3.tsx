@@ -24,6 +24,8 @@ const Section3 = () => {
               <span className="text-white font-semibold font-allo">$USD.</span>
             </h2>
             <button
+              type="button"
+              aria-haspopup="dialog"
               className="bg-white/6 rounded-[40px] h-9 text-caption font-medium text-white/70 px-4 mt-6 cursor-pointer"
               onClick={() => setOpenLearnMore(!openLearnMore)}
             >

@@ -9,6 +9,8 @@ const Section2 = () => {
     // The padding keeps the cards off the screen edges until they're narrower
     // than the viewport
     <section className="px-4 sm:px-6 mt-18 mb-24 sm:mb-32 lg:mb-63 font-monument">
+      {/* For screen reader navigation; each card's caption is a heading under it */}
+      <h2 className="sr-only">How Cheq works</h2>
       {/* Phones: a swipeable row; each card is 85% wide so the next one peeks
           in, and the row runs to the screen edges (the negative margin undoes
           the section's padding, scroll-px keeps snapped cards aligned with it).
@@ -24,9 +26,9 @@ const Section2 = () => {
               poster="/media/landing/cheq-coins-poster.jpg"
             />
           </div>
-          <p className="pt-2 leading-5.25 text-sm font-allo tracking-[-0.064px] max-w-47.5">
+          <h3 className="pt-2 leading-5.25 text-sm font-allo tracking-[-0.064px] max-w-47.5">
             Select from over 2000+ tokens and coins
-          </p>
+          </h3>
         </div>
 
         <div>
@@ -34,16 +36,16 @@ const Section2 = () => {
             <div className="bg-[#0B0B0B05] rounded-[30px] w-full h-38" />
             <div className="bg-[#0B0B0B05] rounded-[30px] w-full h-38" />
           </div>
-          <p className="pt-2 leading-5.25 text-sm font-allo tracking-[-0.064px] max-w-47.5">
+          <h3 className="pt-2 leading-5.25 text-sm font-allo tracking-[-0.064px] max-w-47.5">
             Go against rivals, friends, select a pair and play.
-          </p>
+          </h3>
         </div>
 
         <div>
           <DirectionWheel />
-          <p className="pt-2 leading-5.25 text-sm font-allo tracking-[-0.064px] max-w-47.5">
+          <h3 className="pt-2 leading-5.25 text-sm font-allo tracking-[-0.064px] max-w-47.5">
             A range of categories to pick from against your friends
-          </p>
+          </h3>
         </div>
 
         <div>
@@ -57,9 +59,9 @@ const Section2 = () => {
               <TimeframeRow tone="dark" trend="down" />
             </div>
           </div>
-          <p className="pt-2 leading-5.25 text-sm font-allo tracking-[-0.064px] max-w-47.5">
+          <h3 className="pt-2 leading-5.25 text-sm font-allo tracking-[-0.064px] max-w-47.5">
             Fully customisable timeframes that work for you
-          </p>
+          </h3>
         </div>
       </div>
     </section>

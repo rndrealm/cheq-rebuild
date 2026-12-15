@@ -1,6 +1,6 @@
 import { InstagramIcon, TwitterIcon } from "@/lib/svgs/landing";
 import { FooterModels } from "./footer-models/footer-models";
-import Link from "next/link";
+import { PendingLink } from "./pending-link";
 import React from "react";
 
 const SOCIAL_LINK = "flex size-11 items-center justify-center lg:size-auto";
@@ -9,15 +9,17 @@ const Footer = () => {
   return (
     // The padding keeps the content off the screen edges until it's narrower
     // than the viewport
-    <footer className="bg-[#0B0B0B] px-4 sm:px-6">
+    // flow-root keeps the content's margins inside the black, instead of
+    // collapsing through the footer's edges
+    <footer className="flow-root bg-[#0B0B0B] px-4 sm:px-6">
       <div className="max-w-287.75 mx-auto mt-16 mb-16 lg:mt-30.5 lg:mb-38.75">
         {/* Stacked on phones and tablets: the about text, then Resources and the
             icons side by side. From lg, all three in one row. */}
         <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
           <div>
-            <p className="font-medium text-lg text-white pb-4 font-allo tracking-[-0.48px]">
+            <h2 className="font-medium text-lg text-white pb-4 font-allo tracking-[-0.48px]">
               Cheq
-            </p>
+            </h2>
             <div className="max-w-146.25">
               <p className="tracking-[-0.065px] text-sm text-[#8C8C8C] font-inter leading-5">
                 Cheq was born from a simple idea: competition is more
@@ -40,46 +42,38 @@ const Footer = () => {
           {/* lg:contents makes these two direct children of the row above */}
           <div className="flex items-start justify-between lg:contents">
             <div>
-              <h3 className="font-medium font-inter text-sm text-white leading-5 tracking-[-0.065px] pb-3">
+              <h2 className="font-medium font-inter text-sm text-white leading-5 tracking-[-0.065px] pb-3">
                 Resources
-              </h3>
+              </h2>
               <ul className="flex flex-col gap-3">
                 <li>
-                  <Link
-                    href="#"
-                    className="text-white/90 leading-5 tracking-[-0.065px] font-inter text-sm"
-                  >
+                  <PendingLink className="text-white/90 leading-5 tracking-[-0.065px] font-inter text-sm">
                     Terms
-                  </Link>
+                  </PendingLink>
                 </li>
                 <li>
-                  <Link
-                    href="#"
-                    className="text-white/90 leading-5 tracking-[-0.065px] font-inter text-sm"
-                  >
+                  <PendingLink className="text-white/90 leading-5 tracking-[-0.065px] font-inter text-sm">
                     Privacy
-                  </Link>
+                  </PendingLink>
                 </li>
                 <li>
-                  <Link
-                    href="#"
-                    className="text-white/90 leading-5 tracking-[-0.065px] font-inter text-sm"
-                  >
+                  <PendingLink className="text-white/90 leading-5 tracking-[-0.065px] font-inter text-sm">
                     Changelog
-                  </Link>
+                  </PendingLink>
                 </li>
               </ul>
             </div>
 
-            {/* On touch screens each icon gets a 44px hit area; the negative margin
-                keeps the last icon lined up with the content's right edge */}
+            {/* Each icon gets a 44px hit area on touch screens, ready for when
+                they're links; the negative margin keeps the last icon lined up
+                with the content's right edge */}
             <div className="flex items-center -mr-3.5 -mt-3 lg:m-0 lg:gap-3.5">
-              <Link href="#" className={SOCIAL_LINK}>
+              <PendingLink label="Cheq on X" className={SOCIAL_LINK}>
                 <TwitterIcon />
-              </Link>
-              <Link href="#" className={SOCIAL_LINK}>
+              </PendingLink>
+              <PendingLink label="Cheq on Instagram" className={SOCIAL_LINK}>
                 <InstagramIcon />
-              </Link>
+              </PendingLink>
             </div>
           </div>
         </div>
@@ -91,9 +85,9 @@ const Footer = () => {
               Cheq is a technology and skill-based gaming platform, not a bank
               or licensed financial institution. Funds held in your Cheq wallet
               are subject to our{" "}
-              <Link href="#" className="font-medium text-white underline">
-                Terms of Service{" "}
-              </Link>{" "}
+              <PendingLink className="font-medium text-white underline">
+                Terms of Service
+              </PendingLink>{" "}
               and are not insured against match losses. Participation is
               strictly limited to users 18 years of age or older in eligible
               jurisdictions.{" "}

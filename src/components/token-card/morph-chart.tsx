@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { TOGGLE_D } from "@/lib/helpers/chart";
 import { LiquidThumb } from "./liquid-thumb";
+import { cn } from "@/lib/utils";
 import type { CrosshairInfo } from "@/hooks/use-chart-interaction";
 
 const CARD_W = 317;
@@ -22,6 +23,9 @@ const spring = { type: "spring" as const, duration: 0.45, bounce: 0.02 };
 export { CHART_TOP, CHART_LEFT, CHART_W, CHART_H };
 
 type MorphChartProps = {
+  ref?: React.Ref<HTMLDivElement>;
+  /** What pressing it does, e.g. "Show SOL price chart". */
+  label: string;
   expanded: boolean;
   chartPath: string | null;
   crosshair: CrosshairInfo;
@@ -33,6 +37,8 @@ type MorphChartProps = {
 };
 
 export function MorphChart({
+  ref,
+  label,
   expanded,
   chartPath,
   crosshair,
@@ -59,8 +65,24 @@ export function MorphChart({
   }, [expanded]);
 
   return (
+    // A button in both states: the small chart icon opens it, and the open
+    // chart closes it (a drag across it opens the bet form instead).
     <motion.div
-      className="absolute z-10 cursor-pointer"
+      ref={ref}
+      role="button"
+      tabIndex={0}
+      aria-label={label}
+      aria-expanded={expanded}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onClick();
+        }
+      }}
+      className={cn(
+        "absolute z-10 cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+        expanded ? "rounded-xl" : "rounded-full",
+      )}
       initial={false}
       animate={
         expanded
@@ -90,6 +112,7 @@ export function MorphChart({
       />
 
       <svg
+        aria-hidden
         viewBox="0 0 1 1"
         preserveAspectRatio="none"
         className="absolute inset-0 h-full w-full"

@@ -34,6 +34,16 @@ import { useTokenChart } from "@/hooks/use-token-chart";
 
 export type TokenCardVariant = "default" | "hero";
 
+// How each chart range is read out, e.g. "up 3.2% over the past week".
+const RANGE_PHRASES: Record<string, string> = {
+  "1D": "over the past day",
+  "1W": "over the past week",
+  "1M": "over the past month",
+  "1Y": "over the past year",
+  YTD: "this year",
+  All: "over all time",
+};
+
 export function TokenCard({
   bet,
   variant = "default",
@@ -54,9 +64,25 @@ export function TokenCard({
   );
   const currentChartData = chartDataMap[activeInterval] ?? null;
 
+  // What had focus when the bet form opened, to return to when it closes.
+  const chartRef = useRef<HTMLDivElement>(null);
+  const betOpener = useRef<HTMLElement | null>(null);
+
   const openBetDialog = useCallback(() => {
+    betOpener.current = document.activeElement as HTMLElement | null;
     setShowBetDialog(true);
   }, []);
+
+  const closeBetDialog = useCallback(() => {
+    setShowBetDialog(false);
+    onDirectionChange?.("up");
+    // The "Place a bet" button may be gone by now; the chart is always there.
+    const opener = betOpener.current;
+    (opener?.isConnected && opener !== document.body
+      ? opener
+      : chartRef.current
+    )?.focus();
+  }, [onDirectionChange]);
 
   const {
     crosshair,
@@ -126,6 +152,17 @@ export function TokenCard({
   const hasPrice = currentChartData !== null;
   // const hasPrice = false; // DEBUG: force skeleton
 
+  // The chart for screen readers: the latest price and the change over the
+  // range, not the crosshair's (which follows the mouse).
+  const chartSummary = currentChartData
+    ? (() => {
+        const { basePrice, latestPrice } = currentChartData;
+        const change = ((latestPrice - basePrice) / basePrice) * 100;
+        const trend = change >= 0 ? "up" : "down";
+        return `${bet.token.symbol} is at ${formatPrice(latestPrice)}, ${trend} ${Math.abs(change).toFixed(2)}% ${RANGE_PHRASES[activeInterval] ?? ""}.`;
+      })()
+    : "";
+
   return (
     <div className="relative w-79.25">
       <GooFilter />
@@ -135,6 +172,12 @@ export function TokenCard({
       >
         {/* Morph chart — always mounted for smooth animation */}
         <MorphChart
+          ref={chartRef}
+          label={
+            expanded
+              ? "Hide price chart"
+              : `Show ${bet.token.symbol} price chart`
+          }
           expanded={expanded}
           chartPath={currentChartData?.path ?? null}
           crosshair={crosshair}
@@ -153,8 +196,13 @@ export function TokenCard({
               exit={{ opacity: 0, scale: 0.97, y: -10 }}
               transition={{ duration: 0.15 }}
             >
-              <Link
-                href={AppRoutes.betDetail.path(bet._id)}
+              {/* The landing page's demo bet has no page, so there it isn't a link */}
+              <SummaryWrapper
+                href={
+                  variant === "hero"
+                    ? null
+                    : AppRoutes.betDetail.path(bet._id)
+                }
                 className="flex flex-col"
               >
                 {/* Avatar + Name */}
@@ -253,7 +301,7 @@ export function TokenCard({
                   The point system translates 1:1 with the USD, 1 point is equal
                   to 1 USD
                 </p>
-              </Link>
+              </SummaryWrapper>
             </motion.div>
           )}
         </AnimatePresence>
@@ -261,6 +309,20 @@ export function TokenCard({
         <AnimatePresence>
           {expanded && (
             <div className="flex flex-col pt-3">
+              {/* Mouse users drag across the chart to bet. For the keyboard,
+                  this button appears when it gets focus. */}
+              {!showBetDialog && (
+                <button
+                  type="button"
+                  onClick={openBetDialog}
+                  className="sr-only z-20 rounded-full bg-[#0b0b0b] text-xs font-semibold text-white outline-none focus-visible:not-sr-only focus-visible:absolute focus-visible:top-3 focus-visible:left-5.5 focus-visible:px-3 focus-visible:py-1.5 focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  Place a bet
+                </button>
+              )}
+              <p aria-live="polite" className="sr-only">
+                {chartSummary}
+              </p>
               <motion.div
                 key="chart-header"
                 initial={{ opacity: 0, scale: 0.97, y: 12 }}
@@ -303,6 +365,8 @@ export function TokenCard({
                 exit={{ opacity: 0, scale: 0.97, y: 12 }}
                 transition={{ duration: 0.2, delay: 0.16 }}
                 className="flex w-full flex-col gap-1 px-5.5 pt-3"
+                // Read from chartSummary instead: this follows the mouse
+                aria-hidden
               >
                 <div className="relative">
                   <div
@@ -376,10 +440,7 @@ export function TokenCard({
             <BetDialog
               symbol={bet.token.symbol}
               variant={variant}
-              onClose={() => {
-                setShowBetDialog(false);
-                onDirectionChange?.("up");
-              }}
+              onClose={closeBetDialog}
               onDirectionChange={onDirectionChange}
             />
           )}
@@ -395,5 +456,24 @@ export function TokenCard({
         />
       )}
     </div>
+  );
+}
+
+// The card's summary: a link to the bet's page, or (for the landing page's
+// demo bet, which has no page) plain content.
+function SummaryWrapper({
+  href,
+  className,
+  children,
+}: {
+  href: string | null;
+  className: string;
+  children: React.ReactNode;
+}) {
+  if (!href) return <div className={className}>{children}</div>;
+  return (
+    <Link href={href} className={className}>
+      {children}
+    </Link>
   );
 }

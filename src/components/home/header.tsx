@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { AppRoutes } from "@/lib/routes";
+import { PendingLink } from "./pending-link";
 
 // On touch screens the links' hit areas are 44px tall, the recommended minimum,
 // without changing how they look
@@ -17,11 +18,11 @@ export function Header() {
         </div>
 
         <nav className="flex items-center">
-          <Link href="#" className={TAP_TARGET}>
-            <p className="text-(--landing-muted) text-caption leading-[100%] tracking-normal p-3 font-display">
+          <PendingLink className={TAP_TARGET}>
+            <span className="text-(--landing-muted) text-caption leading-[100%] tracking-normal p-3 font-display">
               About
-            </p>
-          </Link>
+            </span>
+          </PendingLink>
           <Link href={AppRoutes.waitlist.path} className={TAP_TARGET}>
             <div className="px-3 py-2.5 bg-(--landing-cta) rounded-[8px]">
               <p className="text-(--landing-cta-fg) text-caption font-medium leading-[100%] tracking-normal font-display">
