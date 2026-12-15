@@ -4,8 +4,9 @@ import { useQuery } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
 import { AppSidebar } from "@/components/app-sidebar";
 import { PageSwitch } from "@/components/dashboard/page-switch";
+import { useTrackVisits } from "@/hooks/use-back";
 
-/** Shell for Home and Feed: the sidebar and switch button stay put between them. */
+/** Shell for Home, Feed and bet pages: the sidebar stays put between them. */
 export default function MainLayout({
   children,
 }: {
@@ -19,6 +20,8 @@ export default function MainLayout({
   // Same for market prices, so the ticker and chart stats are there the
   // moment Home remounts.
   useQuery(api.market.snapshot);
+  // So a page's Back knows whether there's an in-app page to return to.
+  useTrackVisits();
 
   return (
     <div className="relative flex flex-1 bg-card">

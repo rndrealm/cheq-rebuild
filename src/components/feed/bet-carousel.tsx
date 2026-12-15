@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   animate,
   motion,
@@ -16,6 +18,7 @@ import {
 } from "@/components/feed/bet-carousel-card";
 import { useDrag } from "@/hooks/use-drag";
 import type { FeedBet } from "@/lib/helpers/bets";
+import { AppRoutes } from "@/lib/routes";
 import {
   applyRubberBand,
   clamp,
@@ -53,6 +56,7 @@ function Slide({
   firstVisible,
   progress,
   viewerId,
+  markYours,
   animateIn,
 }: {
   bet: FeedBet;
@@ -60,8 +64,10 @@ function Slide({
   firstVisible: number;
   progress: MotionValue<number>;
   viewerId: string;
+  markYours: boolean;
   animateIn: boolean;
 }) {
+  const centre = index === firstVisible;
   // Distance from the centre, in cards.
   const x = useTransform(progress, (p) => {
     const d = index - p;
@@ -87,8 +93,17 @@ function Slide({
           delay: ENTER_DELAY_S + Math.abs(index - firstVisible) * ENTER_STAGGER_S,
         }}
       >
-        <BetCarouselCard bet={bet} viewerId={viewerId} />
+        <BetCarouselCard bet={bet} viewerId={viewerId} markYours={markYours} />
       </motion.div>
+      {/* For the keyboard: taps on the centre card open it from the carousel's
+          drag handler, which holds the pointer, so this never gets a click. */}
+      {centre && (
+        <Link
+          href={AppRoutes.betDetail.path(bet._id)}
+          aria-label={`Open ${bet.creator?.name ?? "this"}'s bet`}
+          className="absolute inset-0 rounded-[20px] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        />
+      )}
     </motion.div>
   );
 }
@@ -96,15 +111,23 @@ function Slide({
 /**
  * Feed carousel: one large centred card with smaller neighbours. Drag or flick
  * to move (it snaps to the nearest card), or use the trackpad, the arrow keys,
- * or a tap on a side card.
+ * or a tap on a side card. A tap on the centre card opens its bet.
+ * `onIndexChange` reports the card it settles on, e.g. to load more.
  */
 export function BetCarousel({
   bets,
   viewerId,
+  label,
+  markYours = false,
+  onIndexChange,
 }: {
   bets: FeedBet[];
   viewerId: string;
+  label: string;
+  markYours?: boolean;
+  onIndexChange?: (index: number) => void;
 }) {
+  const router = useRouter();
   const reducedMotion = useReducedMotion();
   // Open on the second card so there's a neighbour on both sides.
   const startIndex = Math.min(1, bets.length - 1);
@@ -124,9 +147,10 @@ export function BetCarousel({
     (target: number, velocity = 0, spring = PAGE) => {
       const next = clamp(target, 0, last);
       setIndex(next);
+      onIndexChange?.(next);
       animate(progress, next, { ...spring, velocity });
     },
-    [last, progress],
+    [last, progress, onIndexChange],
   );
 
   const drag = useDrag({
@@ -155,7 +179,7 @@ export function BetCarousel({
           const steps = 1 + Math.max(0, Math.floor(away / FAR_STEP));
           goTo(current + Math.sign(fromCentre) * steps);
         } else {
-          goTo(current);
+          router.push(AppRoutes.betDetail.path(bets[current]._id));
         }
         return;
       }
@@ -228,7 +252,7 @@ export function BetCarousel({
         {...drag}
         role="group"
         aria-roledescription="carousel"
-        aria-label="Your bets"
+        aria-label={label}
         className="relative -mx-8 cursor-grab touch-pan-y overflow-hidden select-none active:cursor-grabbing"
         style={{ height: CARD_HEIGHT }}
       >
@@ -240,6 +264,7 @@ export function BetCarousel({
             firstVisible={current}
             progress={progress}
             viewerId={viewerId}
+            markYours={markYours}
             animateIn={!reducedMotion}
           />
         ))}

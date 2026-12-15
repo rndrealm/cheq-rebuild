@@ -13,8 +13,8 @@ import { EyeIcon, EyeOffIcon, HistoryIcon, NewTradeIcon } from "@/lib/svgs";
 import { cn } from "@/lib/utils";
 
 const TILES = [
-  { label: "New Trade", href: AppRoutes.createBet.path, icon: NewTradeIcon },
-  { label: "Trade History", href: AppRoutes.feed.path, icon: HistoryIcon },
+  { label: "New Trade", href: AppRoutes.newBet.path, icon: NewTradeIcon },
+  { label: "Trade History", href: AppRoutes.feed.mine, icon: HistoryIcon },
 ];
 
 const AVATAR_FALLBACK = "/media/avatar.png";

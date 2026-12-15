@@ -18,6 +18,12 @@ export const AppRoutes = {
   },
   feed: {
     path: "/feed",
+    // Feed's "Mine" view: your own bets
+    mine: "/feed?view=mine",
+  },
+  // The dashboard's bet form, the one place bets are opened from in the app
+  newBet: {
+    path: "/dashboard#new-bet",
   },
   createBet: {
     path: "/create-bet",
@@ -26,6 +32,9 @@ export const AppRoutes = {
     path: (id: string) => `/bet/${id}`,
   },
 };
+
+// The id of the dashboard's bet form, which `newBet` scrolls to
+export const NEW_BET_ID = "new-bet";
 
 // The query param carrying where to go after signing in
 export const NEXT_PARAM = "next";

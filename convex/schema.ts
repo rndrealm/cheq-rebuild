@@ -115,7 +115,9 @@ export default defineSchema({
     .index("by_opponentId", ["opponentId"])
     .index("by_creatorId_status", ["creatorId", "status"])
     .index("by_opponentId_status", ["opponentId", "status"])
-    .index("by_status_resolvesAt", ["status", "resolvesAt"]),
+    .index("by_status_resolvesAt", ["status", "resolvesAt"])
+    // Open challenges: pending with no opponent yet
+    .index("by_status_opponentId", ["status", "opponentId"]),
 
   // Checkpoints in a live bet ("75% of the way to the target", "lead change",
   // "halfway"), detected by the checkpoint poller. Neutral facts: the UI words

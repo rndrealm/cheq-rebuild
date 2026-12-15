@@ -33,8 +33,11 @@ const STROKE = {
  * expand to collapse.
  */
 export function PageSwitch() {
-  const onFeed = usePathname() === AppRoutes.feed.path;
+  const pathname = usePathname();
+  const onFeed = pathname === AppRoutes.feed.path;
   const reducedMotion = useReducedMotion();
+  // Only Home and Feed have it; bet pages share the layout but not the switch.
+  if (!onFeed && pathname !== AppRoutes.home.path) return null;
   const icon = onFeed ? "collapse" : "expand";
   const transition = reducedMotion
     ? { duration: 0 }

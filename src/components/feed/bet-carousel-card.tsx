@@ -15,7 +15,7 @@ export const CARD_HEIGHT = 361;
 // second background clipped to the border box under a transparent border.
 // Card: fill lightens downwards; the border is light grey at the sides and
 // fades to white in the middle.
-const CARD_BACKGROUND =
+export const CARD_BACKGROUND =
   "linear-gradient(to bottom, #f1f1f1 -12.66%, #fff 137.03%) padding-box, " +
   "linear-gradient(to right, #f2f2f2 -1.3%, #fff 49%, #f2f2f2 84.1%) border-box";
 // Live status pill: the border is green at the right, fading to grey.
@@ -33,13 +33,18 @@ function getTerms(bet: FeedBet) {
   return getBetDescription(bet);
 }
 
-/** A bet in the Feed carousel: who, how much, and its stake details. */
+/**
+ * A bet in the Feed carousel, and the top of its page: who, how much, and its
+ * stake details. `markYours` labels your own bets among everyone's.
+ */
 export function BetCarouselCard({
   bet,
   viewerId,
+  markYours = false,
 }: {
   bet: FeedBet;
   viewerId: string;
+  markYours?: boolean;
 }) {
   const terms = getTerms(bet);
   const status = getStatusConfig(bet.status, bet.winnerId === viewerId);
@@ -57,8 +62,13 @@ export function BetCarouselCard({
       <div className="flex items-center gap-3">
         <BetAvatar seed={bet.creatorId} />
         <div className="flex min-w-0 flex-col gap-2">
-          <p className="truncate text-sm leading-3.5 font-medium text-fg-base">
-            {bet.creator?.name ?? "Unknown"}
+          <p className="flex min-w-0 items-center gap-1.5 text-sm leading-3.5 font-medium text-fg-base">
+            <span className="truncate">{bet.creator?.name ?? "Unknown"}</span>
+            {markYours && bet.creatorId === viewerId && (
+              <span className="shrink-0 rounded-[5px] bg-[#ebebeb] px-1.5 py-0.5 text-[11px] leading-3 text-[#434343]">
+                Yours
+              </span>
+            )}
           </p>
           {bet.creator && (
             <p className="truncate text-caption leading-[13px] text-hint">
@@ -115,7 +125,7 @@ export function BetCarouselCard({
   );
 }
 
-function Row({
+export function Row({
   label,
   value,
   className,
