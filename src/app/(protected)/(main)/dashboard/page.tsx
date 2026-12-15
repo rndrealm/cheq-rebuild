@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { CreateBetForm } from "@/components/create-bet-form";
 import { MarketMove } from "@/components/dashboard/market-move";
 import {
@@ -12,11 +13,13 @@ import { TokenChartPanel } from "@/components/dashboard/token-chart-panel";
 import { TradeTiles } from "@/components/dashboard/trade-tiles";
 import { UpdatesTable } from "@/components/dashboard/updates-table";
 import { useUser } from "@/components/providers/user-provider";
+import { AppRoutes, NEW_BET_ID } from "@/lib/routes";
 
 const DEFAULT_TOKEN = "BTC";
 
 export default function Dashboard() {
   const user = useUser();
+  const router = useRouter();
   // The token picked in the bet form is the one shown on the chart.
   const [symbol, setSymbol] = useState(DEFAULT_TOKEN);
 
@@ -50,9 +53,12 @@ export default function Dashboard() {
           {/* Right: bet form, then rewards */}
           <div className="flex w-full shrink-0 flex-col gap-2 lg:w-84.25">
             <CreateBetForm
+              id={NEW_BET_ID}
               variant="panel"
               defaultToken={DEFAULT_TOKEN}
               onTokenChange={setSymbol}
+              // Straight to the new bet, where it can be shared.
+              onCreated={(betId) => router.push(AppRoutes.betDetail.path(betId))}
               className="min-h-147.75 flex-1"
             />
             <RewardsCard />

@@ -1,6 +1,7 @@
 import { query, internalMutation, type QueryCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { v } from "convex/values";
+import { paginationOptsValidator } from "convex/server";
 import type { Id } from "./_generated/dataModel";
 import { authedMutation, optionalAuthQuery } from "./lib/functions";
 import { isTargetHit } from "./lib/touch";
@@ -50,10 +51,15 @@ export const getById = query({
   },
 });
 
-export const detail = query({
-  args: { betId: v.id("bets") },
+// A bet's page, with both players' names. Takes the id as a string, from the
+// URL: a malformed one (a mistyped shared link) is "not found", not an error.
+// Null when logged out, like the page's other live queries.
+export const detail = optionalAuthQuery({
+  args: { betId: v.string() },
   handler: async (ctx, args) => {
-    const bet = await ctx.db.get(args.betId);
+    if (!ctx.user) return null;
+    const betId = ctx.db.normalizeId("bets", args.betId);
+    const bet = betId ? await ctx.db.get(betId) : null;
     if (!bet) return null;
 
     const creator = await ctx.db.get(bet.creatorId);
@@ -98,8 +104,40 @@ export const feed = query({
   },
 });
 
+// Open challenges anyone can accept (pending, no opponent yet), newest first,
+// each with the creator's name. Powers Feed's "All" view. Challenges leave the
+// list when accepted, cancelled or expired (expireBet runs at expiresAt).
+export const open = optionalAuthQuery({
+  args: { paginationOpts: paginationOptsValidator },
+  handler: async (ctx, args) => {
+    if (!ctx.user) return { page: [], isDone: true, continueCursor: "" };
+
+    const result = await ctx.db
+      .query("bets")
+      .withIndex("by_status_opponentId", (q) =>
+        q.eq("status", "pending").eq("opponentId", undefined),
+      )
+      .order("desc")
+      .paginate(args.paginationOpts);
+
+    const page = await Promise.all(
+      result.page.map(async (bet) => {
+        const creator = await ctx.db.get(bet.creatorId);
+        return {
+          ...bet,
+          creator: creator
+            ? { name: creator.name, username: creator.username }
+            : null,
+          opponent: null,
+        };
+      }),
+    );
+    return { ...result, page };
+  },
+});
+
 // All the caller's bets (either side), newest first, each with both players'
-// names. Powers Feed and the home balance. Returns [] when logged out so the
+// names. Powers Feed's "Mine" view. Returns [] when logged out so the
 // live query doesn't throw during sign-out.
 export const mine = optionalAuthQuery({
   args: {},

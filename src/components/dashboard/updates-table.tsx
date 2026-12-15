@@ -367,7 +367,7 @@ export function UpdatesTable({ className }: { className?: string }) {
           Updates
         </h2>
         <Link
-          href={AppRoutes.feed.path}
+          href={AppRoutes.feed.mine}
           className="rounded-md bg-[#f2f2f2] px-2 py-1.5 text-caption leading-5 tracking-[-0.0046em] text-fg-base shadow-[0px_4px_16px_0px_rgba(0,0,0,0.04),0px_0px_0px_1px_rgba(0,0,0,0.05)] outline-none hover:bg-gray-4 focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           All Updates

@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useForm } from "@tanstack/react-form";
 import { z } from "zod";
 import { useAction } from "convex/react";
+import { getErrorMessage } from "@/lib/helpers/errors";
+import type { Id } from "../../convex/_generated/dataModel";
 import { useUser } from "@/components/providers/user-provider";
 import { cn } from "@/lib/utils";
 import { api } from "../../convex/_generated/api";
@@ -83,13 +85,6 @@ const DIRECTION_OPTIONS_MAP: Record<string, DropdownSelectOption[]> = {
   ],
 };
 
-// Convex wraps server errors as "[CONVEX ...] Uncaught Error: <message> at ...".
-function getErrorMessage(error: unknown): string {
-  const message = error instanceof Error ? error.message : "";
-  const match = message.match(/(?:Uncaught Error: )+(.+?)(?:\n|\s+at |$)/);
-  return match?.[1] ?? "Couldn't open this position. Please try again.";
-}
-
 const tokenSchema = z.object({
   symbol: z.string(),
 });
@@ -116,14 +111,16 @@ const createBetSchema = z.object({
  * it stays usable after a bet is opened.
  */
 export function CreateBetForm({
+  id,
   onCreated,
   className,
   variant = "card",
   defaultToken = "BTC",
   onTokenChange,
 }: {
-  /** Runs once the success reveal has played. */
-  onCreated?: () => void;
+  id?: string;
+  /** Runs once the success reveal has played, with the new bet's id. */
+  onCreated?: (betId: Id<"bets">) => void;
   className?: string;
   variant?: "card" | "panel";
   defaultToken?: string;
@@ -184,7 +181,7 @@ export function CreateBetForm({
       setIsPending(true);
       setSubmitError(null);
       try {
-        await createBet({
+        const betId = await createBet({
           type: value.type,
           token: value.token,
           tokenB:
@@ -197,12 +194,14 @@ export function CreateBetForm({
         });
         setIsSuccess(true);
         setTimeout(() => {
-          onCreated?.();
+          onCreated?.(betId);
           // The panel stays on screen, ready for the next bet.
           if (panel) setIsSuccess(false);
         }, CREATED_DELAY_MS);
       } catch (error) {
-        setSubmitError(getErrorMessage(error));
+        setSubmitError(
+          getErrorMessage(error, "Couldn't open this position. Please try again."),
+        );
       } finally {
         setIsPending(false);
       }
@@ -211,13 +210,14 @@ export function CreateBetForm({
 
   return (
     <form
+      id={id}
       onSubmit={(e) => {
         e.preventDefault();
         form.handleSubmit();
       }}
       className={cn(
         panel
-          ? "flex flex-col gap-4 rounded-xl bg-card p-2.5 font-display"
+          ? "flex scroll-mt-10 flex-col gap-4 rounded-xl bg-card p-2.5 font-display"
           : "flex flex-col gap-4 rounded-[20px] bg-white px-7.5 pb-7 pt-5.5",
         className,
       )}
