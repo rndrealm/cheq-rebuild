@@ -1,4 +1,5 @@
-import { FooterAvatar, InstagramIcon, TwitterIcon } from "@/lib/svgs/landing";
+import { InstagramIcon, TwitterIcon } from "@/lib/svgs/landing";
+import { FooterModels } from "./footer-models/footer-models";
 import Link from "next/link";
 import React from "react";
 
@@ -83,7 +84,7 @@ const Footer = () => {
           </div>
         </div>
 
-        {/* The legal text, then the avatars; side by side from lg */}
+        {/* The legal text, then the models; side by side from lg */}
         <div className="mt-16 sm:mt-24 lg:mt-70 flex flex-col gap-10 lg:flex-row lg:items-end lg:gap-38.5">
           <div>
             <p className="text-xs leading-3.75 text-[#8C8C8C]">
@@ -114,11 +115,7 @@ const Footer = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-1">
-            {new Array(4).fill(0).map((_, i) => (
-              <FooterAvatar key={i} />
-            ))}
-          </div>
+          <FooterModels />
         </div>
       </div>
     </footer>
