@@ -18,6 +18,8 @@ export interface DropdownSelectOption {
 }
 
 interface DropdownSelectProps {
+  /** Names the field for screen readers, e.g. "Bet type"; the value is added. */
+  label?: string;
   value: string;
   options: DropdownSelectOption[];
   onChange: (value: string) => void;
@@ -29,6 +31,7 @@ interface DropdownSelectProps {
 }
 
 export function DropdownSelect({
+  label,
   value,
   options,
   onChange,
@@ -43,8 +46,9 @@ export function DropdownSelect({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
+        aria-label={label ? `${label}: ${selectedLabel}` : undefined}
         className={cn(
-          "flex w-25 items-center justify-between rounded-[7px] bg-[#f3f3f3] py-1.75 pl-2.75 pr-2 text-xs font-medium text-[#111] shadow-[0_0_0_1px_rgba(0,0,0,0.06)] outline-none",
+          "flex w-25 items-center justify-between rounded-[7px] bg-[#f3f3f3] py-1.75 pl-2.75 pr-2 text-xs font-medium text-[#111] shadow-[0_0_0_1px_rgba(0,0,0,0.06)] outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
           triggerClassName,
         )}
       >

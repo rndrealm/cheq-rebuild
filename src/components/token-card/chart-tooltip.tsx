@@ -15,6 +15,8 @@ export const ChartTooltip = forwardRef<HTMLDivElement, ChartTooltipProps>(
     return (
       <div
         ref={ref}
+        // Mouse-only; the card reads the chart out in words instead
+        aria-hidden
         className="pointer-events-none absolute z-20"
         style={{
           left,

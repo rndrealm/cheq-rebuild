@@ -27,6 +27,8 @@ const Section1 = () => {
     // the viewport
     <section className="px-4 sm:px-6 mt-24 sm:mt-32 lg:mt-65 font-monument">
       <div className="max-w-287.75 mx-auto">
+        {/* For screen reader navigation; the paragraph is its own heading visually */}
+        <h2 className="sr-only">What Cheq is</h2>
         {/* The ticket flows inline after the text, so the type styles live on a div:
             the ticket is built from divs, which can't sit inside a <p> */}
         <ScrollInk

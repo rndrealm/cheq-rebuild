@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useAction } from "convex/react";
 import { api } from "../../../convex/_generated/api";
@@ -42,7 +42,7 @@ function CheckCircleIcon() {
 }
 
 const INPUT_CLASS =
-  "w-25 rounded-[7px] bg-[#f3f3f3] py-1.75 pl-2.75 pr-2 text-xs font-medium text-[#111] shadow-[0_0_0_1px_rgba(0,0,0,0.06)] outline-none placeholder:text-[#111]";
+  "w-25 rounded-[7px] bg-[#f3f3f3] py-1.75 pl-2.75 pr-2 text-xs font-medium text-[#111] shadow-[0_0_0_1px_rgba(0,0,0,0.06)] outline-none placeholder:text-[#111] focus-visible:ring-3 focus-visible:ring-ring/50";
 
 const BET_TYPE_OPTIONS: DropdownSelectOption[] = [
   { label: "Up/down", value: "up_down" },
@@ -127,6 +127,12 @@ export function BetDialog({
   const [status, setStatus] = useState<"idle" | "loading" | "success">("idle");
   const [error, setError] = useState<string | null>(null);
 
+  // Focus goes to the first field on open, for keyboard and screen readers.
+  const panelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    panelRef.current?.querySelector<HTMLElement>("button, input")?.focus();
+  }, []);
+
   // The hero card is a showcase, and public pages have no user: both stay fake.
   const isLive = variant !== "hero" && user !== null;
 
@@ -194,6 +200,7 @@ export function BetDialog({
   return (
     <>
       <motion.div
+        aria-hidden
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -201,6 +208,17 @@ export function BetDialog({
         onClick={onClose}
       />
       <motion.div
+        ref={panelRef}
+        role="dialog"
+        aria-label={`Place a bet on ${symbol}`}
+        onKeyDown={(e) => {
+          // Not when it comes from an open dropdown (portalled, so outside
+          // this element's DOM): Escape there only closes the dropdown.
+          if (e.key !== "Escape") return;
+          if (!e.currentTarget.contains(e.target as Node)) return;
+          e.stopPropagation();
+          onClose();
+        }}
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 12 }}
@@ -218,7 +236,10 @@ export function BetDialog({
           }}
         >
           {status === "success" ? (
-            <div className="flex flex-1 flex-col items-center justify-center gap-6">
+            <div
+              role="status"
+              className="flex flex-1 flex-col items-center justify-center gap-6"
+            >
               <motion.div
                 initial={{
                   opacity: 0,
@@ -264,6 +285,7 @@ export function BetDialog({
                     Bet Type
                   </span>
                   <DropdownSelect
+                    label="Bet type"
                     value={betType}
                     options={BET_TYPE_OPTIONS}
                     onChange={handleBetTypeChange}
@@ -275,6 +297,7 @@ export function BetDialog({
                     Direction
                   </span>
                   <DropdownSelect
+                    label="Direction"
                     value={direction}
                     options={directionOptions}
                     onChange={handleDirectionChange}
@@ -290,6 +313,7 @@ export function BetDialog({
                       type="number"
                       inputMode="decimal"
                       min={0}
+                      aria-label="Target price"
                       value={targetPrice}
                       onChange={(e) => setTargetPrice(e.target.value)}
                       placeholder="Enter price"
@@ -303,6 +327,7 @@ export function BetDialog({
                     Timeframe
                   </span>
                   <DropdownSelect
+                    label="Timeframe"
                     value={duration}
                     options={DURATION_OPTIONS}
                     onChange={(v) => setDuration(v as Duration)}
@@ -318,6 +343,7 @@ export function BetDialog({
                     inputMode="decimal"
                     min={MIN_WAGER}
                     max={maxWager}
+                    aria-label="Stake amount"
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                     placeholder={isLive ? `${MIN_WAGER}–${maxWager}` : "Enter amount"}
@@ -381,6 +407,10 @@ export function BetDialog({
               )}
             </AnimatePresence>
           </motion.button>
+          {/* The button's label shows the error; this reads it out too */}
+          <p role="alert" className="sr-only">
+            {error}
+          </p>
         </motion.div>
       </motion.div>
     </>
