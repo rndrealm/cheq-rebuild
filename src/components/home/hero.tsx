@@ -15,7 +15,7 @@ export function Hero() {
     <div className="px-4">
       <section
         className={cn(
-          "max-w-6xl w-full mx-auto py-12 sm:py-20 md:py-28 flex justify-center rounded-[32px] sm:rounded-[50px] relative overflow-hidden transition-none duration-500",
+          "intro-rise max-w-6xl w-full mx-auto py-12 sm:py-20 md:py-28 flex justify-center rounded-[32px] sm:rounded-[50px] relative overflow-hidden transition-none duration-500",
           direction === "up" ? "bg-[#6DCB72]" : "bg-[#FF3C83]",
         )}
       >
@@ -28,12 +28,24 @@ export function Hero() {
               style={{ marginLeft: row % 2 === 1 ? -80 : 0 }}
             >
               {new Array(8).fill(0).map((_, i) => (
-                <CircleArrowIcon
+                <span
                   key={i}
-                  iconFill={direction === "down" ? "#FF2A6A" : undefined}
-                  arrowFill={direction === "down" ? "#E51435" : undefined}
-                  rotation={direction === "down" ? 180 : 0}
-                />
+                  className="intro-pop block shrink-0"
+                  style={
+                    {
+                      // Grid position for the intro ripple (globals.css);
+                      // odd rows are pulled half a step to the left
+                      "--col": row % 2 === 1 ? i - 0.5 : i,
+                      "--row": row,
+                    } as React.CSSProperties
+                  }
+                >
+                  <CircleArrowIcon
+                    iconFill={direction === "down" ? "#FF2A6A" : undefined}
+                    arrowFill={direction === "down" ? "#E51435" : undefined}
+                    rotation={direction === "down" ? 180 : 0}
+                  />
+                </span>
               ))}
             </div>
           ))}
@@ -41,11 +53,14 @@ export function Hero() {
         {/* The card is a fixed 317px wide; on phones narrower than 360px it's
             scaled down to fit (the chart's pointer maths allows for it) */}
         <div className="relative z-3 max-[359px]:scale-[0.88]">
-          <TokenCard
-            bet={DEMO_BET}
-            variant="hero"
-            onDirectionChange={setDirection}
-          />
+          {/* Its own wrapper, so the intro doesn't fight the scale above */}
+          <div className="intro-settle">
+            <TokenCard
+              bet={DEMO_BET}
+              variant="hero"
+              onDirectionChange={setDirection}
+            />
+          </div>
         </div>
 
         <div className="absolute inset-0 pointer-none:">

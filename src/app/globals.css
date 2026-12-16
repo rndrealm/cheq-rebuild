@@ -370,3 +370,82 @@ input[type="number"] {
     transition-duration: 1ms;
   }
 }
+
+/* Landing intro: the heading arrives word by word, the hero rises out of a
+   blur, its arrows ripple out from the card and the card settles, then the
+   nav fades in. All CSS so it plays at first paint rather than after
+   hydration. `backwards` holds the start state through each delay and leaves
+   nothing behind once it ends (the card's own transforms stay free). */
+@keyframes intro-word {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+    filter: blur(8px);
+  }
+}
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(12px);
+  }
+}
+@keyframes intro-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes intro-settle {
+  from {
+    transform: translateY(16px) scale(0.96);
+  }
+}
+@keyframes intro-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.intro-word {
+  display: inline-block;
+  animation: intro-word 500ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+.intro-rise {
+  animation: intro-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) 500ms backwards;
+}
+/* Each hero arrow waits by its distance, in grid steps, from the card's
+   centre (measured: column 3, row 1.5 on desktop; the card sits further left
+   in the narrower grid on phones). */
+.intro-pop {
+  --card-col: 0.8;
+  --card-row: 1.5;
+  animation: intro-pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  animation-delay: calc(
+    600ms +
+      hypot(var(--col) - var(--card-col), var(--row) - var(--card-row)) * 60ms
+  );
+}
+@media (width >= 40rem) {
+  .intro-pop {
+    --card-col: 3;
+  }
+}
+.intro-settle {
+  animation: intro-settle 700ms cubic-bezier(0.34, 1.4, 0.64, 1) 700ms
+    backwards;
+}
+.intro-fade {
+  animation: intro-fade 400ms ease-out 1000ms backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-word,
+  .intro-rise,
+  .intro-pop,
+  .intro-settle,
+  .intro-fade {
+    animation: none;
+  }
+}

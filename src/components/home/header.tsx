@@ -11,7 +11,7 @@ export function Header() {
   return (
     // The padding keeps the bar off the screen edges until it's narrower than
     // the viewport
-    <header className="px-4">
+    <header className="px-4 intro-fade">
       <div className="max-w-3xl w-full h-16 mx-auto bg-(--landing-surface) flex items-center justify-between rounded-[14px] shadow-[0_0_0_1px_var(--landing-surface-ring)] px-4 sm:px-6">
         <div className="w-20 h-8 bg-(--landing-placeholder) text-(--landing-heading) flex items-center justify-between blur-md">
           <p>CHEQ</p>
