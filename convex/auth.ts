@@ -53,7 +53,13 @@ export const createAuth = (ctx: GenericCtx<DataModel>) => {
     emailAndPassword: {
       enabled: true,
     },
-    trustedOrigins: ["https://cheq.localhost", "https://cheq-rebuild.vercel.app"],
+    trustedOrigins: [
+      "https://cheq.localhost",
+      "https://cheq-rebuild.vercel.app",
+      // The production domain, with and without www
+      "https://usecheq.app",
+      "https://www.usecheq.app",
+    ],
     plugins: [
       username(),
       convex({ authConfig }),
