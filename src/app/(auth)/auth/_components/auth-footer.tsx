@@ -1,22 +1,13 @@
 import type { AuthStep } from "../steps";
 
-const footerButton = "cursor-pointer font-medium underline outline-none";
-
 /**
  * The auth flow's footer, per step:
- * - email: the terms line
+ * - email / username / new-password: the terms line (a mistyped email that
+ *   landed on sign-up goes back to it with Back)
  * - password: "Forgot Password?" (Figma; not wired to a reset flow yet)
- * - username / new-password: a way back to the email, for a mistyped address
- *   that landed on sign-up instead of sign-in
  * - welcome: the legal disclaimer (Figma), grey on the white page
  */
-export function AuthFooter({
-  step,
-  onChangeEmail,
-}: {
-  step: AuthStep;
-  onChangeEmail: () => void;
-}) {
+export function AuthFooter({ step }: { step: AuthStep }) {
   if (step === "welcome") {
     return (
       <p className="mx-auto max-w-[432px] text-xs leading-[15px] text-[#8c8c8c]">
@@ -43,17 +34,6 @@ export function AuthFooter({
     );
   }
 
-  if (step === "username" || step === "new-password") {
-    return (
-      <p>
-        Meant to sign in?{" "}
-        <button type="button" onClick={onChangeEmail} className={footerButton}>
-          Change email
-        </button>
-      </p>
-    );
-  }
-
   return (
     <p>
       By continuing you agree to our{" "}
@@ -62,8 +42,8 @@ export function AuthFooter({
   );
 }
 
-// Which footer a step shows, for AuthScene's `footerKey` (the sign-up steps
-// share one, so it stays put between them)
+// Which footer a step shows, for AuthScene's `footerKey` (the steps showing
+// the terms line share one, so it stays put between them)
 export function authFooterKey(step: AuthStep) {
-  return step === "username" || step === "new-password" ? "new" : step;
+  return step === "password" || step === "welcome" ? step : "terms";
 }

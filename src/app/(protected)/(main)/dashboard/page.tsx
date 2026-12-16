@@ -13,7 +13,7 @@ import { TokenChartPanel } from "@/components/dashboard/token-chart-panel";
 import { TradeTiles } from "@/components/dashboard/trade-tiles";
 import { UpdatesTable } from "@/components/dashboard/updates-table";
 import { useUser } from "@/components/providers/user-provider";
-import { AppRoutes, NEW_BET_ID } from "@/lib/routes";
+import { AppRoutes } from "@/lib/routes";
 
 const DEFAULT_TOKEN = "BTC";
 
@@ -53,7 +53,6 @@ export default function Dashboard() {
           {/* Right: bet form, then rewards */}
           <div className="flex w-full shrink-0 flex-col gap-2 lg:w-84.25">
             <CreateBetForm
-              id={NEW_BET_ID}
               variant="panel"
               defaultToken={DEFAULT_TOKEN}
               onTokenChange={setSymbol}

@@ -111,14 +111,12 @@ const createBetSchema = z.object({
  * it stays usable after a bet is opened.
  */
 export function CreateBetForm({
-  id,
   onCreated,
   className,
   variant = "card",
   defaultToken = "BTC",
   onTokenChange,
 }: {
-  id?: string;
   /** Runs once the success reveal has played, with the new bet's id. */
   onCreated?: (betId: Id<"bets">) => void;
   className?: string;
@@ -210,14 +208,13 @@ export function CreateBetForm({
 
   return (
     <form
-      id={id}
       onSubmit={(e) => {
         e.preventDefault();
         form.handleSubmit();
       }}
       className={cn(
         panel
-          ? "flex scroll-mt-10 flex-col gap-4 rounded-xl bg-card p-2.5 font-display"
+          ? "flex flex-col gap-4 rounded-xl bg-card p-2.5 font-display"
           : "flex flex-col gap-4 rounded-[20px] bg-white px-7.5 pb-7 pt-5.5",
         className,
       )}

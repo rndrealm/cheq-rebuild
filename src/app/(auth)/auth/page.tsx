@@ -212,13 +212,6 @@ export default function AuthPage() {
     flow.back();
   }
 
-  // The sign-up steps' "Change email": straight back to the email step
-  function changeEmail() {
-    if (loading) return;
-    setPassword("");
-    flow.backTo("email");
-  }
-
   // Typing clears the last error. A changed email hasn't been checked.
   function onEmailChange(value: string) {
     setField("email", value);
@@ -324,7 +317,7 @@ export default function AuthPage() {
       error={!!error}
       welcome={welcome}
       footerKey={authFooterKey(step)}
-      footer={<AuthFooter step={step} onChangeEmail={changeEmail} />}
+      footer={<AuthFooter step={step} />}
     >
       <form
         id={FORM_ID}
