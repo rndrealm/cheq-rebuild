@@ -46,7 +46,7 @@ Max 5 active/pending bets per user. Challenges expire after 24 hours.
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 24 (`nvm use` reads `.nvmrc`)
 - [pnpm](https://pnpm.io/)
 
 ### Install
@@ -66,6 +66,36 @@ pnpm dev
 ```
 
 Starts the Next.js dev server and Convex dev server together via Portless.
+
+The app is served at `https://cheq.localhost`, and at
+`https://cheq.dev.usecheq.app` for Google sign-in (Google won't redirect to
+`.localhost`). Portless's proxy is shared by every project on the machine, and
+whichever starts it first picks its TLDs, so start it yourself with both:
+
+```bash
+pnpm exec portless proxy stop
+pnpm exec portless proxy start --tld localhost --tld dev.usecheq.app
+```
+
+If sign-in fails with "Invalid origin", the proxy was started without
+`dev.usecheq.app`: restart it as above, then restart `pnpm dev`.
+
+### Google sign-in
+
+Each Convex deployment has its own Google OAuth client: "Cheq Dev" for dev,
+with the redirect URI `https://cheq.dev.usecheq.app/api/auth/callback/google`,
+and "Cheq" for prod, with `https://usecheq.app/...` and
+`https://www.usecheq.app/...` (same path). Set its ID and secret on the
+deployment (add `--prod` for prod); piping keeps them out of shell history:
+
+```bash
+pbpaste | pnpm exec convex env set GOOGLE_CLIENT_ID
+pbpaste | pnpm exec convex env set GOOGLE_CLIENT_SECRET
+```
+
+Without them the Google button reports an error. `redirect_uri_mismatch` means
+the URI isn't registered on that client; `invalid_client` means the ID or
+secret belongs to the other environment.
 
 ### Testing
 

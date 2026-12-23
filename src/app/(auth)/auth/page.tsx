@@ -21,7 +21,10 @@ import {
   usernameReason,
 } from "@/components/auth/validation";
 import { useAuthStep } from "@/components/auth/hooks/use-auth-step";
-import { useGoogleSignIn } from "@/components/auth/hooks/use-google-sign-in";
+import {
+  GOOGLE_ERROR_PARAM,
+  useGoogleSignIn,
+} from "@/components/auth/hooks/use-google-sign-in";
 import { useReasonFlash } from "@/components/auth/hooks/use-reason-flash";
 import { useStepError } from "@/components/auth/hooks/use-step-error";
 import {
@@ -73,7 +76,8 @@ export default function AuthPage() {
   const router = useRouter();
   const convex = useConvex();
   // Where signing in leads: the page that sent the user here, else the dashboard
-  const destination = afterSignInPath(useSearchParams().get(NEXT_PARAM));
+  const searchParams = useSearchParams();
+  const destination = afterSignInPath(searchParams.get(NEXT_PARAM));
   // The email, the username and what the check found are kept in session
   // storage (they survive a refresh or Back/Forward); passwords never are
   const {
@@ -98,7 +102,13 @@ export default function AuthPage() {
   });
   const step: AuthStep = welcome ? "welcome" : flow.step;
   const [password, setPassword] = useState("");
-  const { error, setError } = useStepError<AuthStep>(step);
+  // Back from a failed Google sign-in: say so on the email step until the
+  // user does something else
+  const { error, setError } = useStepError<AuthStep>(step, () =>
+    searchParams.has(GOOGLE_ERROR_PARAM)
+      ? { step: "email", message: "Couldn't sign in with Google. Please try again." }
+      : null,
+  );
   const [loading, setLoading] = useState(false);
   const google = useGoogleSignIn(setError, destination);
   // Shows the disabled button's reason after Enter on a password that doesn't
