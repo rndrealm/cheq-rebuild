@@ -1,5 +1,6 @@
 import React from "react";
 import LineArt from "./line-art/line-art";
+import { Trophy } from "./trophy/trophy";
 
 const Leaderboard = () => {
   return (
@@ -21,8 +22,9 @@ const Leaderboard = () => {
             designed (263px columns), and the heading the rest. */}
         <div className="flex gap-5 overflow-x-auto snap-x snap-mandatory -mx-4 px-4 scroll-px-4 sm:-mx-6 sm:px-6 sm:scroll-px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden *:w-[85%] *:shrink-0 *:snap-start md:mx-0 md:px-0 md:grid md:grid-cols-3 md:overflow-visible md:*:w-auto xl:w-207.25 xl:shrink-0">
           <div className="xl:mt-42.75">
-            <div className="bg-[#0B0B0B05] rounded-[30px] w-full h-80.75">
-              <LineArt name="trophy" />
+            {/* overflow-hidden keeps the trophy's spin inside the card */}
+            <div className="bg-[#0B0B0B05] rounded-[30px] w-full h-80.75 overflow-hidden">
+              <Trophy />
             </div>
             <p className="bg-[#0B0B0B08] mt-5 p-6 rounded-[30px] text-[#474747] text-sm leading-5.25 tracking-[-0.064px] w-full">
               Wagers and battles are recorded and every week a new winner earns
