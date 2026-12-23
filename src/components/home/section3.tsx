@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import LearnSheet from "./learn-sheet";
 import LineArt from "./line-art/line-art";
+import { Trophy } from "./trophy/trophy";
 import { AnimatePresence } from "motion/react";
 
 const Section3 = () => {
@@ -38,10 +39,13 @@ const Section3 = () => {
               columns filling the space; 263px each at full width, as designed. */}
           <div className="flex gap-5 overflow-x-auto snap-x snap-mandatory -mx-4 px-4 scroll-px-4 sm:-mx-6 sm:px-6 sm:scroll-px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden *:w-[85%] *:shrink-0 *:snap-start md:mx-0 md:px-0 md:grid md:grid-cols-3 md:overflow-visible md:*:w-auto xl:flex-1 xl:mt-45">
             <div className="flex flex-col gap-5">
-              <div className="w-full h-34 bg-white/4 rounded-[30px] flex-1 ">
-                <p className="font-allo text-white/50 font-extrabold text-[4rem]  text-center leading-14 tracking-[-0.221px] pt-14.5">
+              {/* The trophy fills what's left under "1=$1"; overflow-hidden
+                  keeps its spin inside the card */}
+              <div className="w-full h-34 bg-white/4 rounded-[30px] flex-1 flex flex-col overflow-hidden">
+                <p className="font-allo text-white/50 font-extrabold text-[4rem] text-center leading-14 tracking-[-0.221px] pt-14.5">
                   1=$1
                 </p>
+                <Trophy className="flex-1 min-h-0" />
               </div>
               {/* A minimum height, so the text can't spill out when the card is
                   narrower */}

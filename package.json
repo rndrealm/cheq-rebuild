@@ -52,7 +52,7 @@
     "eslint-config-next": "16.2.11",
     "glslify": "^7.1.1",
     "glslify-loader": "^2.0.0",
-    "portless": "^0.15.5",
+    "portless": "^0.18.1",
     "raw-loader": "^4.0.2",
     "tailwindcss": "^4",
     "typescript": "^5",

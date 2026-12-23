@@ -12,6 +12,10 @@ export const AppRoutes = {
   auth: {
     path: "/auth",
   },
+  // Picking a username after signing up with Google (signed in)
+  chooseUsername: {
+    path: "/choose-username",
+  },
   // The signed-in dashboard
   home: {
     path: "/dashboard",

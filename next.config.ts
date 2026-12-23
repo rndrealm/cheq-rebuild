@@ -5,7 +5,9 @@ import type { NextConfig } from "next";
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins: ["cheq.localhost"],
+  // cheq.localhost, and the dev host Google sign-in needs (Google won't
+  // redirect to .localhost; see the proxy setup in the README)
+  allowedDevOrigins: ["cheq.localhost", "*.dev.usecheq.app"],
   experimental: {
     viewTransition: true,
   },

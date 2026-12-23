@@ -26,5 +26,6 @@ export const config = {
     "/feed/:path*",
     "/create-bet/:path*",
     "/bet/:path*",
+    "/choose-username/:path*",
   ],
 };
