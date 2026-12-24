@@ -9,16 +9,32 @@ import {
 import { RightArrowIcon } from "@/lib/svgs";
 import { Sheet, SheetContent, SheetTitle } from "../ui/sheet";
 
+// Every number here matches the backend (convex/lib/constants.ts): keep them in
+// step if those change.
 const learnData = [
   {
-    value: "item-1",
-    trigger: "How do wagers work",
-    content: "Wagers work by pitting players against each other",
+    value: "wagers",
+    trigger: "How do wagers work?",
+    content:
+      "Pick a token and make a call: will it go up or down, will it hit a price, or which of two tokens will do better. Put up some credits, and a friend or rival takes the other side with theirs. When time's up, the market price decides it and the winner takes both stakes. In a tie, everyone gets their own back.",
   },
   {
-    value: "item-2",
-    trigger: "How do wagers work",
-    content: "Wagers work by pitting players against each other",
+    value: "credits",
+    trigger: "Where do my credits come from?",
+    content:
+      "You start with 500 credits. Every Monday, everyone who's played in the past week gets another 100.",
+  },
+  {
+    value: "limits",
+    trigger: "How much can I wager?",
+    content:
+      "Between 10 and 500 credits a bet, with up to 5 bets live at once. If the stake doesn't suit your opponent, they can counter with their own, up to three times.",
+  },
+  {
+    value: "expiry",
+    trigger: "What if nobody takes my challenge?",
+    content:
+      "A challenge stays open for 24 hours. If no one accepts it, it expires and your credits come straight back. You can also cancel it any time before it's taken.",
   },
 ];
 
@@ -33,8 +49,11 @@ const LearnSheet = ({ isOpen, setIsOpen }: IProps) => {
       <SheetContent
         side="bottom"
         showCloseButton={false}
-        // overflow-hidden clips the gradient (and its scrollbar) to the corners
-        className="rounded-t-[20px] overflow-hidden"
+        // overflow-hidden clips the gradient (and its scrollbar) to the corners.
+        // No top border (the shared sheet gives bottom sheets one) and no
+        // background of its own, which showed as a light rim round the
+        // corners behind the dark gradient.
+        className="rounded-t-[20px] overflow-hidden data-[side=bottom]:border-t-0 bg-transparent"
       >
         <div
           // Scrolls if it's taller than most of the screen (short phones, or

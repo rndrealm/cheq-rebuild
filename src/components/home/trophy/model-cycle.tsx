@@ -1,0 +1,89 @@
+"use client";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useInView } from "motion/react";
+import { cn } from "@/lib/utils";
+
+/**
+ * Several models in one canvas, swapped on a clock shared by every
+ * ModelCycle with the same `group` (see cycle-embed.js). Fills its parent.
+ * Like Trophy, three.js and the models only load as it nears the screen, and
+ * without WebGL the block shows empty.
+ */
+export function ModelCycle({
+  srcs,
+  group,
+  interval,
+  offset,
+  shift = 0,
+  padding,
+  label,
+  colors,
+  className,
+  children,
+}: {
+  srcs: readonly string[];
+  group: string;
+  /** Seconds per turn */
+  interval: number;
+  /** Seconds this one lags the group's turns */
+  offset?: number;
+  /** Each turn shows srcs[(turn + shift) % srcs.length]; give each block in a
+      group a different shift so they never show the same model */
+  shift?: number;
+  padding?: number;
+  label: string;
+  /** A background per model, matching srcs; it fades as the models swap */
+  colors?: readonly string[];
+  className?: string;
+  /** Drawn over the background and under the models (e.g. stickers) */
+  children?: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  // The first turn shows srcs[shift]
+  const [shown, setShown] = useState(shift % srcs.length);
+  const near = useInView(ref, { once: true, margin: "200px 0px" });
+
+  useEffect(() => {
+    if (!near) return;
+    let cancelled = false;
+    let cycle: { destroy: () => void; ready: Promise<unknown> } | undefined;
+    void import("./cycle-embed").then(({ mountCycle }) => {
+      if (cancelled || !ref.current) return;
+      try {
+        cycle = mountCycle(ref.current, {
+          srcs,
+          group,
+          interval,
+          offset,
+          pick: (turn: number) => (turn + shift) % srcs.length,
+          padding,
+          label,
+          onShow: setShown,
+        });
+        cycle.ready.catch(() => {});
+      } catch {
+        // Only the embed's canvas: the children are React's
+        ref.current?.querySelector("canvas")?.remove();
+      }
+    });
+    return () => {
+      cancelled = true;
+      cycle?.destroy();
+    };
+  }, [near, srcs, group, interval, offset, shift, padding, label]);
+
+  return (
+    <div
+      ref={ref}
+      style={colors ? { backgroundColor: colors[shown] } : undefined}
+      className={cn(
+        // The canvas positioned too, so the models paint over the children
+        // (absolutely positioned stickers), not under them
+        "relative size-full transition-colors duration-500 [&>canvas]:relative",
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}

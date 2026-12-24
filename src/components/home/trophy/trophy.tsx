@@ -17,6 +17,31 @@ export const WREATH_SRC = "/models/wreath/wreath.glb";
 export const TOKEN_SRC = "/models/token/token.glb";
 // The privacy shield, as delivered: it has no textures to shrink.
 export const SHIELD_SRC = "/models/shield/shield.glb";
+// The cash pile, as delivered: no textures. Idle loop only, like the wreath.
+export const MONEY_SRC = "/models/money/money.glb";
+// The USDC stack: the designer's compressed usdc-web.glb, no textures, idle
+// loop only.
+export const USDC_SRC = "/models/usdc/usdc.glb";
+// The rivals Section2's versus blocks cycle through. Football and racing have
+// their textures shrunk to 256px like the token (about 4.5 MB of GPU memory
+// instead of 30, and 2.7 instead of 20); the others have no textures.
+export const RIVAL_SRCS = [
+  "/models/football/football.glb",
+  "/models/racing/racing.glb",
+  "/models/sword/sword.glb",
+  "/models/cheqhead/cheqhead.glb",
+  "/models/ledger/ledger.glb",
+] as const;
+// Their backgrounds, in the same order: a light shade of each model's core
+// colour, 18% of it on white (from the GLBs: football and ledger green
+// #5F8F5C, racing, sword and Cheq head purple #6C66CF)
+export const RIVAL_COLORS = [
+  "#E2EBE2",
+  "#E4E3F6",
+  "#E4E3F6",
+  "#E4E3F6",
+  "#E2EBE2",
+] as const;
 
 /**
  * The 3D trophy (or another model from the same pipeline, via `src`), filling
@@ -31,11 +56,20 @@ export function Trophy({
   className,
   src = SRC,
   speed,
+  sequence,
+  stillAt,
+  padding,
 }: {
   className?: string;
   src?: string;
   /** Pace of the idle loop (1 = as designed), to tell similar models apart */
   speed?: number;
+  /** Take turns with other models in the same group; see trophy-embed.js */
+  sequence?: { group: string; offset: number; cycle: number };
+  /** Clip time to show with reduced motion, when the first frame is empty */
+  stillAt?: number;
+  /** Space around the model (1 = as designed); lower draws it bigger */
+  padding?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const near = useInView(ref, { once: true, margin: "200px 0px" });
@@ -47,7 +81,13 @@ export function Trophy({
     void import("./trophy-embed").then(({ mountTrophy }) => {
       if (cancelled || !ref.current) return;
       try {
-        trophy = mountTrophy(ref.current, { src, speed });
+        trophy = mountTrophy(ref.current, {
+          src,
+          speed,
+          sequence,
+          stillAt,
+          padding,
+        });
         // A model that fails to load leaves the card empty, as below
         trophy.ready.catch(() => {});
       } catch {
@@ -60,7 +100,7 @@ export function Trophy({
       cancelled = true;
       trophy?.destroy();
     };
-  }, [near, src, speed]);
+  }, [near, src, speed, sequence, stillAt, padding]);
 
   return <div ref={ref} className={cn("relative size-full", className)} />;
 }

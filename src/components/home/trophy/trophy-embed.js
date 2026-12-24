@@ -22,6 +22,9 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { applySheen } from './sheen.js';
 import { makeInteractive } from './interact.js';
 
+// When each `sequence` group's clock started (seconds, performance.now()), shared by every model on the page
+const sequenceOrigins = {};
+
 export function mountTrophy(el, opts = {}) {
   const {
     // Changed from the delivered `new URL('./trophy.glb', import.meta.url)`, which
@@ -31,6 +34,11 @@ export function mountTrophy(el, opts = {}) {
     // Added to the delivered file, so several models on one screen don't move in step:
     // `delay` (ms) holds the intro's first pose before it plays, `speed` scales the idle loop
     delay = Math.random() * 900, speed = 1,
+    // Also added: `sequence: { group, offset, cycle }` takes a model with no intro off its own loop and plays its
+    // idle clip once every `cycle` seconds, `offset` seconds after the group's clock started, holding the clip's
+    // last frame in between. Models sharing a group take turns (the Credits money and USDC). `stillAt` is the
+    // clip time to show with reduced motion, for clips whose first frame is empty.
+    sequence, stillAt = 0,
   } = opts;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -68,7 +76,11 @@ export function mountTrophy(el, opts = {}) {
 
   function start() {
     if (started || !mixer) return; started = true; elapsed = 0;
-    if (reduce) { idle.play(); idle.paused = true; return; }           // reduced motion: a still pose, no spin-in
+    if (reduce) { idle.play(); idle.time = stillAt; idle.paused = true; return; }   // reduced motion: a still pose, no spin-in
+    if (sequence && !intro) {                                          // driven by the group's clock in frame()
+      sequenceOrigins[sequence.group] ??= performance.now() / 1000;
+      idle.reset(); idle.timeScale = 0; idle.play(); return;
+    }
     // Added to the delivered file: a model with no intro clip (the wreath) starts on its idle loop
     if (!intro) { idle.reset(); idle.time = Math.random() * idle.getClip().duration; idle.timeScale = jitter(); idle.play(); return; }
     intro.reset().play(); intro.paused = true;                         // holds the first pose, so there's no jump
@@ -83,6 +95,12 @@ export function mountTrophy(el, opts = {}) {
 
   function frame() {
     const dt = clock.getDelta();
+    if (sequence && idle && started && !reduce && idle.timeScale === 0) {
+      const dur = idle.getClip().duration;
+      const t = performance.now() / 1000 - sequenceOrigins[sequence.group] - sequence.offset;
+      // before its first turn, and after each play until the next, the clip rests on its last frame
+      idle.time = t < 0 ? dur - 1e-4 : Math.min(t % sequence.cycle, dur - 1e-4);
+    }
     if (mixer && !reduce) { mixer.update(dt); elapsed += dt; }
     if (ia) ia.update(dt);
     if (sheen && sheen.period && !reduce) {

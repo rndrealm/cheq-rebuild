@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
 import { WheelPauseIcon, WheelPlayIcon } from "@/lib/svgs/landing";
+import { cn } from "@/lib/utils";
 import TrendArrow, { type ArrowColours } from "./trend-arrow";
 
 // Inactive arrows point right in lavender; the focused one turns and takes its
@@ -126,8 +127,12 @@ export default function DirectionWheel() {
         onClick={() => setPaused((p) => !p)}
         aria-label={paused ? "Play" : "Pause"}
         aria-pressed={paused}
-        // 44px touch area
-        className="absolute right-5 bottom-5 flex items-center justify-center size-7 rounded-[40px] bg-[#A2A0F8] cursor-pointer after:absolute after:-inset-2 after:content-['']"
+        // 44px touch area. Paused, it turns white so the stopped state
+        // stands out from the lavender card.
+        className={cn(
+          "absolute right-5 bottom-5 flex items-center justify-center size-7 rounded-[40px] bg-[#A2A0F8] text-[#7875F5] cursor-pointer transition-colors duration-200 after:absolute after:-inset-2 after:content-['']",
+          paused && "bg-white",
+        )}
       >
         {paused ? <WheelPlayIcon /> : <WheelPauseIcon />}
       </button>
