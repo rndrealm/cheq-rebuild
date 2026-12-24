@@ -1,6 +1,5 @@
 import React from "react";
-import LineArt from "./line-art/line-art";
-import { Trophy } from "./trophy/trophy";
+import { SHIELD_SRC, Trophy, WREATH_SRC } from "./trophy/trophy";
 
 const Leaderboard = () => {
   return (
@@ -26,26 +25,29 @@ const Leaderboard = () => {
             <div className="bg-[#0B0B0B05] rounded-[30px] w-full h-80.75 overflow-hidden">
               <Trophy />
             </div>
-            <p className="bg-[#0B0B0B08] mt-5 p-6 rounded-[30px] text-[#474747] text-sm leading-5.25 tracking-[-0.064px] w-full">
-              Wagers and battles are recorded and every week a new winner earns
-              unique prizes.
+            <p className="bg-[#0B0B0B08] mt-5 p-6 rounded-[30px] text-[#474747] text-sm leading-5.25 tracking-[-0.064px] w-full font-medium">
+              Three boards to climb: top rated, sharpest calls and hottest
+              streak. Every wager you win moves you up.
             </p>
           </div>
           <div>
-            <div className="bg-[#0B0B0B05] rounded-[30px] w-full h-80.75">
-              <LineArt name="laurel" />
+            <div className="bg-[#0B0B0B05] rounded-[30px] w-full h-80.75 overflow-hidden">
+              {/* Slower than the trophy beside it, whose wobble is much the same */}
+              <Trophy src={SHIELD_SRC} speed={0.7} />
             </div>
-            {/* TODO: placeholder, repeats the first card. Should cover the
-                privacy half of the heading once it's decided how privacy works. */}
-            <p className="bg-[#0B0B0B08] mt-5 p-6 rounded-[30px] text-[#474747] text-sm leading-5.25 tracking-[-0.064px] w-full">
-              Wagers and battles are recorded and every week a new winner earns
-              unique prizes.
+            {/* The boards rank people by @username and record. Keep this true
+                if they ever show more (see convex/leaderboards.ts). */}
+            <p className="bg-[#0B0B0B08] mt-5 p-6 rounded-[30px] text-[#474747] text-sm leading-5.25 tracking-[-0.064px] w-full font-medium">
+              Your friends see your @username and your record, nothing more.
+              Talk trash all week without putting your name on it.
             </p>
           </div>
           {/* In the swipeable row the two cards share the column's height, so
               it lines up with the others whatever their text wraps to */}
           <div className="flex flex-col gap-5">
-            <div className="bg-[#0B0B0B05] rounded-[30px] w-full h-53.75 max-md:flex-1" />
+            <div className="bg-[#0B0B0B05] rounded-[30px] w-full h-53.75 max-md:flex-1 overflow-hidden">
+              <Trophy src={WREATH_SRC} />
+            </div>
             <div className="bg-[#0B0B0B05] rounded-[30px] w-full h-53.75 max-md:flex-1" />
           </div>
         </div>

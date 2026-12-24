@@ -26,7 +26,10 @@ export function applySheen(scene, THREE) {
       const c = info.colors[m.name];
       if (!c || patched.has(m)) continue;
       patched.add(m);
-      const hi = { value: new THREE.Color(c.hi[0], c.hi[1], c.hi[2]) };   // linear, like material.color
+      // Added to the delivered file: a colour entry can give `lighten` (0–1, towards white) instead of `hi`. The
+      // wreath's leaves use it: their colour comes from vertex colours, so the band is applied after those.
+      const lighten = c.hi ? null : c.lighten;
+      const hi = { value: c.hi ? new THREE.Color(c.hi[0], c.hi[1], c.hi[2]) : new THREE.Color() };   // linear, like material.color
       m.onBeforeCompile = shader => {
         Object.assign(shader.uniforms, {
           uSolidInv: solidInv, uPos: pos, uHi: hi,
@@ -44,15 +47,18 @@ export function applySheen(scene, THREE) {
             float sheenRel = vSheenS - uPos;
             float sheenBand = max(step(abs(sheenRel), uW1 * .5),
                                   step(abs(sheenRel + uW1 * .5 + uGap + uW2 * .5), uW2 * .5));
-            diffuseColor.rgb = mix(diffuseColor.rgb, uHi, sheenBand);`);
+            ${lighten == null ? 'diffuseColor.rgb = mix(diffuseColor.rgb, uHi, sheenBand);' : ''}`);
+        if (lighten != null) shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>',
+          `#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.), ${lighten.toFixed(4)} * sheenBand);`);
       };
-      m.customProgramCacheKey = () => 'trophy-sheen';
+      m.customProgramCacheKey = () => (lighten == null ? 'trophy-sheen' : 'trophy-sheen-lighten-' + lighten);
       m.needsUpdate = true;
     }
   });
 
   const ease = x => .5 - .5 * Math.cos(Math.PI * x);   // sine in-out, as keyed in Blender
   return {
+    period: info.period,   // added to the delivered file: the embed spaces the sweeps out itself
     update(seconds) {
       const t = ((seconds % info.period) + info.period) % info.period;
       const k = t < info.start ? 0 : t < info.start + info.dur ? ease((t - info.start) / info.dur) : 1;

@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import LearnSheet from "./learn-sheet";
 import LineArt from "./line-art/line-art";
-import { Trophy } from "./trophy/trophy";
+import { TOKEN_SRC, Trophy } from "./trophy/trophy";
 import { AnimatePresence } from "motion/react";
 
 const Section3 = () => {
@@ -57,8 +57,8 @@ const Section3 = () => {
               </div>
             </div>
             <div className="flex flex-col gap-5">
-              <div className="w-full h-34 bg-[#7EEB84] rounded-[30px]">
-                <LineArt name="token" />
+              <div className="w-full h-34 bg-[#7EEB84] rounded-[30px] overflow-hidden">
+                <Trophy src={TOKEN_SRC} />
               </div>
               <div className="w-full h-34 bg-[#847EEB] rounded-[30px]">
                 <LineArt name="jf" />
