@@ -28,6 +28,9 @@ export function mountTrophy(el, opts = {}) {
     // the bundler tries to resolve at build time; the model is served from public/
     src = '/models/trophy/trophy.glb',
     interactive = true, playOnView = true, padding = 1.0, onReady,
+    // Added to the delivered file, so several models on one screen don't move in step:
+    // `delay` (ms) holds the intro's first pose before it plays, `speed` scales the idle loop
+    delay = Math.random() * 900, speed = 1,
   } = opts;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -45,7 +48,11 @@ export function mountTrophy(el, opts = {}) {
   const camera = new THREE.PerspectiveCamera(20, 1, .01, 100);
 
   let mixer, intro, idle, sheen, ia, model, radius = 1, centre = new THREE.Vector3();
-  let started = false, visible = !playOnView, elapsed = 0, destroyed = false;
+  let started = false, visible = !playOnView, elapsed = 0, destroyed = false, holdTimer;
+  // Each idle loop runs at a slightly different pace, so the wobble never settles into a beat
+  const jitter = () => speed * (0.85 + Math.random() * 0.3);
+  // The sheen gets its own clock: a sweep, then a random rest of 1-2.2 periods before the next one
+  let sheenT = -Math.random() * 3, sheenCycle = 0;
   const clock = new THREE.Clock();
 
   function fit() {
@@ -62,7 +69,10 @@ export function mountTrophy(el, opts = {}) {
   function start() {
     if (started || !mixer) return; started = true; elapsed = 0;
     if (reduce) { idle.play(); idle.paused = true; return; }           // reduced motion: a still pose, no spin-in
-    intro.reset().play();
+    // Added to the delivered file: a model with no intro clip (the wreath) starts on its idle loop
+    if (!intro) { idle.reset(); idle.time = Math.random() * idle.getClip().duration; idle.timeScale = jitter(); idle.play(); return; }
+    intro.reset().play(); intro.paused = true;                         // holds the first pose, so there's no jump
+    holdTimer = setTimeout(() => { intro.paused = false; }, delay);
   }
   const io = new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
@@ -75,7 +85,12 @@ export function mountTrophy(el, opts = {}) {
     const dt = clock.getDelta();
     if (mixer && !reduce) { mixer.update(dt); elapsed += dt; }
     if (ia) ia.update(dt);
-    if (sheen) sheen.update(reduce ? 0 : elapsed);
+    if (sheen && sheen.period && !reduce) {
+      sheenT += dt;
+      if (!sheenCycle) sheenCycle = sheen.period;
+      if (sheenT >= sheenCycle) { sheenT -= sheenCycle; sheenCycle = sheen.period * (1 + Math.random() * 1.2); }
+      sheen.update(Math.min(Math.max(sheenT, 0), sheen.period - 1e-3));   // past one period: the band stays off the model
+    } else if (sheen) sheen.update(0);
     renderer.render(scene, camera);
   }
 
@@ -88,9 +103,10 @@ export function mountTrophy(el, opts = {}) {
 
       mixer = new THREE.AnimationMixer(model);
       const clip = n => THREE.AnimationClip.findByName(gltf.animations, n);
-      intro = mixer.clipAction(clip('intro')); intro.setLoop(THREE.LoopOnce); intro.clampWhenFinished = true;
+      if (clip('intro')) { intro = mixer.clipAction(clip('intro')); intro.setLoop(THREE.LoopOnce); intro.clampWhenFinished = true; }
       idle = mixer.clipAction(clip('idle')); idle.setLoop(THREE.LoopRepeat);
-      mixer.addEventListener('finished', e => { if (e.action === intro) { intro.stop(); idle.play(); } });
+      mixer.addEventListener('finished', e => { if (e.action === intro) { intro.stop(); idle.timeScale = jitter(); idle.play(); } });
+      mixer.addEventListener('loop', e => { if (e.action === idle) idle.timeScale = jitter(); });
       sheen = applySheen(model, THREE);
       if (interactive) ia = makeInteractive({ THREE, scene, model, canvas, hoverTarget: el });
       if (!playOnView) { start(); renderer.setAnimationLoop(frame); }
@@ -104,7 +120,7 @@ export function mountTrophy(el, opts = {}) {
     replay() { if (!mixer) return; idle.stop(); started = false; start(); },
     poke() { ia && ia.poke(); },
     destroy() {
-      destroyed = true; renderer.setAnimationLoop(null); ro.disconnect(); io.disconnect(); ia && ia.destroy();
+      destroyed = true; clearTimeout(holdTimer); renderer.setAnimationLoop(null); ro.disconnect(); io.disconnect(); ia && ia.destroy();
       scene.traverse(o => {
         if (o.geometry) o.geometry.dispose();
         for (const m of [].concat(o.material || [])) { for (const k in m) if (m[k] && m[k].isTexture) m[k].dispose(); m.dispose(); }
