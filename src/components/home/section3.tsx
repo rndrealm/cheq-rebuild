@@ -1,9 +1,20 @@
 "use client";
 import React, { useState } from "react";
 import LearnSheet from "./learn-sheet";
-import LineArt from "./line-art/line-art";
-import { TOKEN_SRC, Trophy } from "./trophy/trophy";
+import { MONEY_SRC, TOKEN_SRC, Trophy, USDC_SRC } from "./trophy/trophy";
 import { AnimatePresence } from "motion/react";
+
+// The money and USDC take turns: both clips (4.8s) drop their pieces in, rest,
+// and from 3.4s drop them out of the card. The coins start falling in as the
+// money falls out, then the money returns as the coins leave, every 6.8s.
+// Module-level so the objects keep their identity between renders.
+const CASH_TURN = 3.4;
+const MONEY_SEQUENCE = { group: "credits-cash", offset: 0, cycle: CASH_TURN * 2 };
+const USDC_SEQUENCE = { group: "credits-cash", offset: CASH_TURN, cycle: CASH_TURN * 2 };
+// With reduced motion, both show their resting pile
+const CASH_STILL_AT = 3;
+// Both drawn a little bigger than the embed's default fit (1)
+const CASH_PADDING = 0.8;
 
 const Section3 = () => {
   const [openLearnMore, setOpenLearnMore] = useState(false);
@@ -60,10 +71,25 @@ const Section3 = () => {
               <div className="w-full h-34 bg-[#7EEB84] rounded-[30px] overflow-hidden">
                 <Trophy src={TOKEN_SRC} />
               </div>
-              <div className="w-full h-34 bg-[#847EEB] rounded-[30px]">
-                <LineArt name="jf" />
+              {/* Backgrounds: a light shade of the model's core colour, 18% of
+                  it on white (money: bill green #039256; USDC: coin blue
+                  #2675CA, both from the GLBs) */}
+              <div className="w-full h-34 bg-[#D2EBE1] rounded-[30px] overflow-hidden">
+                <Trophy
+                  src={MONEY_SRC}
+                  sequence={MONEY_SEQUENCE}
+                  stillAt={CASH_STILL_AT}
+                  padding={CASH_PADDING}
+                />
               </div>
-              <div className="w-full h-34 bg-[#EB847E] rounded-[30px]" />
+              <div className="w-full h-34 bg-[#D8E6F6] rounded-[30px] overflow-hidden">
+                <Trophy
+                  src={USDC_SRC}
+                  sequence={USDC_SEQUENCE}
+                  stillAt={CASH_STILL_AT}
+                  padding={CASH_PADDING}
+                />
+              </div>
             </div>
             {/* No set height: the row and the grid both stretch it to the tallest
                 column (h-full blocked that in the row, where the parent has no

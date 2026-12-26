@@ -11,8 +11,10 @@
     "test:run": "vitest run"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@base-ui/react": "^1.7.0",
     "@convex-dev/better-auth": "^0.12.5",
+    "@convex-dev/rate-limiter": "^0.5.0",
     "@outpacelabs/avatars": "^0.4.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.1",
