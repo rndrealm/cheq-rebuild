@@ -9,6 +9,7 @@
  */
 
 import type * as __tests___helpers from "../__tests__/helpers.js";
+import type * as ask from "../ask.js";
 import type * as auth from "../auth.js";
 import type * as badges from "../badges.js";
 import type * as betActions from "../betActions.js";
@@ -51,6 +52,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   "__tests__/helpers": typeof __tests___helpers;
+  ask: typeof ask;
   auth: typeof auth;
   badges: typeof badges;
   betActions: typeof betActions;
@@ -114,4 +116,5 @@ export declare const internal: FilterApi<
 
 export declare const components: {
   betterAuth: import("@convex-dev/better-auth/_generated/component.js").ComponentApi<"betterAuth">;
+  rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
 };

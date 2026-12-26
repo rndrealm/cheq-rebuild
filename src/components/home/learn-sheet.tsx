@@ -1,5 +1,5 @@
-import React from "react";
-import { motion } from "motion/react";
+import React, { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
 import {
   Accordion,
   AccordionContent,
@@ -37,6 +37,106 @@ const learnData = [
       "A challenge stays open for 24 hours. If no one accepts it, it expires and your credits come straight back. You can also cancel it any time before it's taken.",
   },
 ];
+
+// A random id per browser, so the backend can rate-limit each visitor
+function visitorId() {
+  const KEY = "cheq-ask-visitor";
+  try {
+    let id = localStorage.getItem(KEY);
+    if (!id) {
+      id = crypto.randomUUID();
+      localStorage.setItem(KEY, id);
+    }
+    return id;
+  } catch {
+    return "anonymous";
+  }
+}
+
+// The streaming endpoint in convex/ask.ts
+const ASK_URL = `${process.env.NEXT_PUBLIC_CONVEX_SITE_URL}/ask`;
+
+const AskBox = () => {
+  const [question, setQuestion] = useState("");
+  const [answer, setAnswer] = useState("");
+  // True from sending until the last of the answer arrives
+  const [pending, setPending] = useState(false);
+  const request = useRef<AbortController | null>(null);
+
+  // Stop streaming if the sheet closes mid-answer
+  useEffect(() => () => request.current?.abort(), []);
+
+  const onSubmit = async (e: React.SyntheticEvent) => {
+    e.preventDefault();
+    const q = question.trim();
+    if (!q || pending) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setPending(true);
+    setAnswer("");
+    try {
+      const res = await fetch(ASK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: q, visitorId: visitorId() }),
+        signal: controller.signal,
+      });
+      if (!res.body) throw new Error("No answer");
+      // Error replies (rate limits, no key) are plain text too, so they show
+      // the same way
+      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        setAnswer((prev) => prev + value);
+      }
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      console.error(error);
+      setAnswer("Something went wrong. Try again in a moment.");
+    } finally {
+      if (request.current === controller) setPending(false);
+    }
+  };
+
+  return (
+    <div className="border-b border-b-[#1E1E1E]">
+      <form onSubmit={onSubmit} className="py-5 flex items-center gap-3">
+        <input
+          type="text"
+          aria-label="Ask us anything"
+          placeholder=" Ask Us anything"
+          value={question}
+          onChange={(e) => setQuestion(e.target.value)}
+          maxLength={300}
+          // 16px on phones: iOS Safari zooms the page in on inputs with
+          // smaller text
+          className="text-base sm:text-sm font-allo text-[#EDEDED] leading-6 tracking-[-0.064px] flex-1 outline-none bg-transparent"
+        />
+        <button
+          type="submit"
+          aria-label="Send question"
+          disabled={pending || !question.trim()}
+          className={cn(
+            "flex transition-opacity disabled:opacity-40",
+            pending && "animate-pulse",
+          )}
+        >
+          <RightArrowIcon />
+        </button>
+      </form>
+      {/* aria-busy holds the read-out until the whole answer is in, rather
+          than reading each fragment as it streams */}
+      <div aria-live="polite" aria-busy={pending}>
+        {(pending || answer) && (
+          <p className="pb-5 font-allo text-sm font-semibold leading-5.25 tracking-[-0.064px] text-[#EDEDED]">
+            {answer || <span className="text-[#EDEDED]/60">Thinking…</span>}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+};
 
 interface IProps {
   isOpen: boolean;
@@ -97,21 +197,7 @@ const LearnSheet = ({ isOpen, setIsOpen }: IProps) => {
                     </AccordionItem>
                   ))}
                 </Accordion>
-                <div className="border-b border-b-[#1E1E1E] py-5 flex items-center justify-between">
-                  <input
-                    type="text"
-                    aria-label="Ask us anything"
-                    placeholder=" Ask Us anything"
-                    // 16px on phones: iOS Safari zooms the page in on inputs
-                    // with smaller text
-                    className="text-base sm:text-sm font-allo text-[#EDEDED] leading-6 tracking-[-0.064px] flex-1 outline-none"
-                  />
-
-                  {/* Sending isn't built yet, so the arrow is only a picture */}
-                  <span aria-hidden className="flex">
-                    <RightArrowIcon />
-                  </span>
-                </div>
+                <AskBox />
               </div>
             </div>
           </div>

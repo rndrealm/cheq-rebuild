@@ -6,44 +6,51 @@ import { BaseIcon } from "@/lib/svgs/landing";
 import { cn } from "@/lib/utils";
 import type { Tone } from "./timeframe-row";
 
-// Example prices for the landing page
+// Example prices for the landing page. `color` is the logo's main colour,
+// which tints the ring round it (see tintRing).
 export const PICKER_TOKENS: {
   symbol: string;
   name: string;
   image?: string;
+  color?: string;
   price: number;
 }[] = [
+  // No image: drawn by BaseIcon, from the designs
   { symbol: "BASE", name: "Base", price: 20.3 },
   {
-    symbol: "BTC",
-    name: "Bitcoin",
-    image: "/media/tokens/btc.png",
-    price: 97241,
+    symbol: "AAVE",
+    name: "Aave",
+    image: "/media/tokens/aave.png",
+    color: "#9492FE",
+    price: 312.48,
   },
   {
-    symbol: "ETH",
-    name: "Ethereum",
-    image: "/media/tokens/eth.png",
-    price: 3412.56,
+    symbol: "USDC",
+    name: "USD Coin",
+    image: "/media/tokens/usdc.png",
+    color: "#3E73C4",
+    price: 1,
   },
   {
-    symbol: "SOL",
-    name: "Solana",
-    image: "/media/tokens/sol.png",
-    price: 187.4,
-  },
-  { symbol: "BNB", name: "BNB", image: "/media/tokens/bnb.png", price: 642.18 },
-  {
-    symbol: "DOGE",
-    name: "Dogecoin",
-    image: "/media/tokens/doge.png",
-    price: 0.3821,
+    symbol: "GHO",
+    name: "GHO",
+    image: "/media/tokens/gho.png",
+    color: "#28D358",
+    price: 1,
   },
   {
-    symbol: "PEPE",
-    name: "Pepe",
-    image: "/media/tokens/pepe.png",
-    price: 0.00001912,
+    symbol: "USDT",
+    name: "Tether",
+    image: "/media/tokens/usdt.png",
+    color: "#26A17B",
+    price: 1,
+  },
+  {
+    symbol: "LINK",
+    name: "Chainlink",
+    image: "/media/tokens/link.png",
+    color: "#0847F7",
+    price: 23.87,
   },
 ];
 const TOKENS = PICKER_TOKENS;
@@ -58,6 +65,16 @@ const TRIGGER = 26;
 const ROW_CENTRE = 120;
 const glide = { type: "spring" as const, duration: 0.5, bounce: 0 };
 
+// A logo's ring, by the rule Base's follows in the designs: on light cards a
+// pale tint (about 20% of the colour on white, #2563EB -> #D3DEF8), on dark
+// cards a deep shade (the colour at about 62%, #2563EB -> #0E3A9A).
+const rgb = (hex: string) =>
+  [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const toCss = (c: number[]) => `rgb(${c.map(Math.round).join(" ")})`;
+const lightRing = (hex: string) =>
+  toCss(rgb(hex).map((c) => 255 - (255 - c) * 0.2));
+const darkRing = (hex: string) => toCss(rgb(hex).map((c) => c * 0.62));
+
 // noShadow matches shadow's layers at zero so the two can animate
 const TONES: Record<
   Tone,
@@ -67,7 +84,9 @@ const TONES: Record<
     noShadow: string;
     selected: string;
     baseRing: string;
+    // For logos without a colour
     logoRing: string;
+    tintRing: (hex: string) => string;
   }
 > = {
   light: {
@@ -78,6 +97,7 @@ const TONES: Record<
     selected: "ring-[#0B0B0B14]",
     baseRing: "#D3DEF8",
     logoRing: "#E9E9EC",
+    tintRing: lightRing,
   },
   dark: {
     strip: "bg-[#1C1C1C]",
@@ -87,6 +107,7 @@ const TONES: Record<
     selected: "ring-[#FFFFFF26]",
     baseRing: "#0E3A9A",
     logoRing: "#2A2A2A",
+    tintRing: darkRing,
   },
 };
 
@@ -207,7 +228,12 @@ export default function TokenPicker({
             // Above the strip and the rest of the row as it flies home
             className="relative z-20 flex"
           >
-            <TokenIcon image={token.image} size={TRIGGER} colours={colours} />
+            <TokenIcon
+              image={token.image}
+              color={token.color}
+              size={TRIGGER}
+              colours={colours}
+            />
           </motion.span>
         )}
       </button>
@@ -334,20 +360,27 @@ function Token({
       exit="leave"
       whileHover={{ scale: 1.1 }}
     >
-      <TokenIcon image={t.image} size={item} colours={colours} />
+      <TokenIcon
+        image={t.image}
+        size={item}
+        colours={colours}
+        color={t.color}
+      />
     </motion.button>
   );
 }
 
-// Logos get a ring to match Base's
+// Logos get a ring to match Base's, tinted from the logo when it has a colour
 function TokenIcon({
   image,
   size,
   colours,
+  color,
 }: {
   image?: string;
   size: number;
   colours: (typeof TONES)[Tone];
+  color?: string;
 }) {
   if (!image) return <BaseIcon size={size} ring={colours.baseRing} />;
   return (
@@ -357,7 +390,7 @@ function TokenIcon({
         padding: (size * 3) / 26,
         width: size,
         height: size,
-        background: colours.logoRing,
+        background: color ? colours.tintRing(color) : colours.logoRing,
       }}
     >
       <Image
