@@ -77,9 +77,10 @@ export function ModelCycle({
       ref={ref}
       style={colors ? { backgroundColor: colors[shown] } : undefined}
       className={cn(
-        // The canvas positioned too, so the models paint over the children
-        // (absolutely positioned stickers), not under them
-        "relative size-full transition-colors duration-500 [&>canvas]:relative",
+        // The canvas positioned and raised, so the models paint over the
+        // children (absolutely positioned stickers) even when React inserts a
+        // sticker after the canvas
+        "relative size-full transition-colors duration-500 [&>canvas]:relative [&>canvas]:z-1",
         className,
       )}
     >

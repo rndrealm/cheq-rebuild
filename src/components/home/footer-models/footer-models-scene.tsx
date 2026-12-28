@@ -9,12 +9,7 @@ import { Box3, MathUtils, Vector3, type Group, type Object3D } from "three";
 //
 //   pnpm dlx @gltf-transform/cli@4.5.1 optimize in.glb out.glb \
 //     --compress meshopt --texture-compress webp
-export const MODELS = [
-  "arrow-up",
-  "logo",
-  "basketball",
-  "token",
-] as const;
+export const MODELS = ["arrow-up", "logo", "basketball", "token"] as const;
 
 // Each model fills one slot; the canvas is the row of slots.
 export const SLOT = 48;
@@ -27,17 +22,73 @@ const SWAY_SPEED = 0.6;
 const HOVER_SCALE = 0.9;
 const SCALE_EASE = 14; // per second, for MathUtils.damp
 
-// Drag: radians per pixel dragged. Let go and it keeps turning at the drag's
-// speed, slowed by friction, then springs to the nearest full turn so it
-// ends facing front.
+// Drag: radians per pixel dragged. Let go and it carries on at the drag's
+// speed and comes to rest facing front. Where it stops is decided at release
+// (the full turn nearest where friction alone would leave it), then a curve
+// takes it there over a set time: starting at the release speed and, for a
+// throw, slowing at a steady rate like friction, so it lands on time instead
+// of crawling the last few degrees.
 const RAD_PER_PX = 0.02;
 // The coins and logo turn at this fraction of the ball's rate: a flat thing
 // turning edge-on looks like far more movement than a ball turning as much.
 const FLAT_RATE = 0.5;
+// How far a throw carries: friction alone would stop it velocity / FRICTION
+// radians on
 const FRICTION = 2.5; // per second
-const SETTLE_SPEED = 2; // rad/s: below this the spring takes over
-const SPRING = 60;
-const DAMPING = 2 * Math.sqrt(SPRING); // critically damped: no overshoot
+// How long the landing takes, in seconds. A throw stopping sooner than
+// MIN_LAND would brake hard, so it goes on to the next turn; slow throws far
+// from front are pulled home within MAX_LAND.
+const MIN_LAND = 0.35;
+const MAX_LAND = 1.1;
+const TURN = Math.PI * 2;
+
+// The throw's speed is the fastest the drag moved in its last SAMPLE_WINDOW
+// ms. A hand slows down just before letting go, so the last move alone (or
+// an average) reads a normal flick at half its speed or less; a whip let go
+// mid-swing reads the same either way.
+const SAMPLE_WINDOW = 100;
+function throwSpeed(samples: { t: number; angle: number }[]) {
+  let speed = 0;
+  for (let i = 1; i < samples.length; i++) {
+    const seconds = Math.max((samples[i].t - samples[i - 1].t) / 1000, 1 / 240);
+    const v = (samples[i].angle - samples[i - 1].angle) / seconds;
+    if (Math.abs(v) > Math.abs(speed)) speed = v;
+  }
+  return speed;
+}
+
+type Landing = {
+  from: number;
+  distance: number;
+  // Release speed, in radians per landing (velocity × duration)
+  push: number;
+  duration: number;
+  elapsed: number;
+};
+
+// From the angle and velocity at release to the front-facing turn it lands on
+function planLanding(from: number, velocity: number): Landing {
+  let target = Math.round((from + velocity / FRICTION) / TURN) * TURN;
+  let distance = target - from;
+  // Heading there, steady braking takes 2 × distance / velocity
+  const heading = distance * velocity > 0;
+  if (heading && (2 * distance) / velocity < MIN_LAND) {
+    target += Math.sign(velocity) * TURN;
+    distance = target - from;
+  }
+  const duration = heading
+    ? Math.min(MAX_LAND, (2 * distance) / velocity)
+    : // No throw, or a weak one away from it: back over a short time
+      0.3 + (0.3 * Math.abs(distance)) / Math.PI;
+  return { from, distance, push: velocity * duration, duration, elapsed: 0 };
+}
+
+// Where the landing is at u (0 to 1) of its time: a cubic that leaves at the
+// release speed and stops dead on the target. With duration 2d / v it is
+// exactly steady braking.
+function landingAt({ distance: d, push: m }: Landing, u: number) {
+  return (-2 * d + m) * u ** 3 + (3 * d - 2 * m) * u ** 2 + m * u;
+}
 
 // The coins and logo turn left and right; the ball rolls diagonally, about an
 // axis pointing up-right, so a drag towards the bottom right rolls it that way.
@@ -73,8 +124,9 @@ function Model({
   const hovered = useRef(false);
   const drag = useRef<{ x: number; y: number; t: number } | null>(null);
   const angle = useRef(0);
-  const velocity = useRef(0); // rad/s
-  const settling = useRef<number | null>(null); // target angle
+  // The drag's recent angles, to read the throw's speed from at release
+  const samples = useRef<{ t: number; angle: number }[]>([]);
+  const landing = useRef<Landing | null>(null);
 
   // Centred and scaled so its larger side fills the slot.
   const fit = useMemo(() => {
@@ -90,7 +142,12 @@ function Model({
 
     if (press.current) {
       const target = hovered.current || drag.current ? HOVER_SCALE : 1;
-      const scale = MathUtils.damp(press.current.scale.x, target, SCALE_EASE, dt);
+      const scale = MathUtils.damp(
+        press.current.scale.x,
+        target,
+        SCALE_EASE,
+        dt,
+      );
       press.current.scale.setScalar(scale);
     }
 
@@ -100,20 +157,12 @@ function Model({
         : 0;
     }
 
-    // Free spin after a drag: friction, then the spring to a full turn.
-    if (!drag.current && animate) {
-      if (settling.current === null) {
-        velocity.current *= Math.exp(-FRICTION * dt);
-        if (Math.abs(velocity.current) < SETTLE_SPEED) {
-          const turn = Math.PI * 2;
-          settling.current = Math.round(angle.current / turn) * turn;
-        }
-      }
-      if (settling.current !== null) {
-        const offset = angle.current - settling.current;
-        velocity.current += (-SPRING * offset - DAMPING * velocity.current) * dt;
-      }
-      angle.current += velocity.current * dt;
+    // After a drag: the landing chosen at release
+    const land = landing.current;
+    if (!drag.current && animate && land) {
+      land.elapsed = Math.min(land.duration, land.elapsed + dt);
+      angle.current = land.from + landingAt(land, land.elapsed / land.duration);
+      if (land.elapsed === land.duration) landing.current = null;
     }
 
     spinner.current?.quaternion.setFromAxisAngle(axis, angle.current);
@@ -138,8 +187,8 @@ function Model({
         // Keeps the moves coming when the pointer leaves the model or canvas.
         (e.target as Element).setPointerCapture(e.pointerId);
         drag.current = { x: e.clientX, y: e.clientY, t: e.timeStamp };
-        velocity.current = 0;
-        settling.current = null;
+        samples.current = [{ t: e.timeStamp, angle: angle.current }];
+        landing.current = null;
         setCursor("grabbing");
       }}
       onPointerMove={(e) => {
@@ -153,19 +202,24 @@ function Model({
         const px = ball
           ? (dx + dy) / Math.SQRT2
           : (dx / Math.SQRT2) * FLAT_RATE;
-        const step = px * RAD_PER_PX;
-        angle.current += step;
-        const seconds = Math.max((e.timeStamp - last.t) / 1000, 1 / 240);
-        // Smoothed, so one jittery move doesn't decide the throw.
-        velocity.current = velocity.current * 0.6 + (step / seconds) * 0.4;
+        angle.current += px * RAD_PER_PX;
         drag.current = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+        const recent = samples.current.filter(
+          (s) => s.t > e.timeStamp - SAMPLE_WINDOW,
+        );
+        recent.push({ t: e.timeStamp, angle: angle.current });
+        samples.current = recent;
       }}
       onPointerUp={(e) => {
         if (!drag.current) return;
         (e.target as Element).releasePointerCapture(e.pointerId);
         // Held still before letting go: no throw.
-        if (e.timeStamp - drag.current.t > 80) velocity.current = 0;
+        const held = e.timeStamp - drag.current.t > 80;
         drag.current = null;
+        landing.current = planLanding(
+          angle.current,
+          held ? 0 : throwSpeed(samples.current),
+        );
         // No leave event fires while the drag holds the pointer, so check
         // what's under it now.
         hovered.current = e.intersections.some((hit) => {
