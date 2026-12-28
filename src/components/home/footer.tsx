@@ -2,6 +2,8 @@ import { InstagramIcon, TwitterIcon } from "@/lib/svgs/landing";
 import { FooterModels } from "./footer-models/footer-models";
 import { PendingLink } from "./pending-link";
 import React from "react";
+import Link from "next/link";
+import { AppRoutes } from "@/lib/routes";
 
 const SOCIAL_LINK = "flex size-11 items-center justify-center lg:size-auto";
 
@@ -47,14 +49,20 @@ const Footer = () => {
               </h2>
               <ul className="flex flex-col gap-3">
                 <li>
-                  <PendingLink className="text-white/90 leading-5 tracking-[-0.065px] font-inter text-sm">
+                  <Link
+                    href={AppRoutes.terms.path}
+                    className="text-white/90 leading-5 tracking-[-0.065px] font-inter text-sm hover:text-white"
+                  >
                     Terms
-                  </PendingLink>
+                  </Link>
                 </li>
                 <li>
-                  <PendingLink className="text-white/90 leading-5 tracking-[-0.065px] font-inter text-sm">
+                  <Link
+                    href={AppRoutes.privacy.path}
+                    className="text-white/90 leading-5 tracking-[-0.065px] font-inter text-sm hover:text-white"
+                  >
                     Privacy
-                  </PendingLink>
+                  </Link>
                 </li>
                 <li>
                   <PendingLink className="text-white/90 leading-5 tracking-[-0.065px] font-inter text-sm">
@@ -85,9 +93,12 @@ const Footer = () => {
               Cheq is a technology and skill-based gaming platform, not a bank
               or licensed financial institution. Funds held in your Cheq wallet
               are subject to our{" "}
-              <PendingLink className="font-medium text-white underline">
+              <Link
+                href={AppRoutes.terms.path}
+                className="font-medium text-white underline"
+              >
                 Terms of Service
-              </PendingLink>{" "}
+              </Link>{" "}
               and are not insured against match losses. Participation is
               strictly limited to users 18 years of age or older in eligible
               jurisdictions.{" "}

@@ -1,4 +1,20 @@
+import Link from "next/link";
+import { AppRoutes } from "@/lib/routes";
 import type { AuthStep } from "../steps";
+
+// In a new tab, so reading the terms doesn't lose your place in signing up
+function TermsLink({ className }: { className: string }) {
+  return (
+    <Link
+      href={AppRoutes.terms.path}
+      target="_blank"
+      rel="noopener"
+      className={className}
+    >
+      Terms of Service
+    </Link>
+  );
+}
 
 /**
  * The auth flow's footer, per step:
@@ -14,11 +30,9 @@ export function AuthFooter({ step }: { step: AuthStep }) {
         Cheq is a technology and skill-based gaming platform, not a bank or
         licensed financial institution. Funds held in your Cheq wallet are
         subject to our{" "}
-        <span className="font-medium text-[#0b0b0b] underline">
-          Terms of Service
-        </span>{" "}
-        and are not insured against match losses. Participation is strictly
-        limited to users 18 years of age or older in eligible jurisdictions.
+        <TermsLink className="font-medium text-[#0b0b0b] underline" /> and are
+        not insured against match losses. Participation is strictly limited to
+        users 18 years of age or older in eligible jurisdictions.
       </p>
     );
   }
@@ -37,7 +51,7 @@ export function AuthFooter({ step }: { step: AuthStep }) {
   return (
     <p>
       By continuing you agree to our{" "}
-      <span className="font-medium underline">Terms of service</span>
+      <TermsLink className="font-medium underline" />
     </p>
   );
 }

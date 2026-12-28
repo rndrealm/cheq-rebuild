@@ -7,6 +7,13 @@ export const AppRoutes = {
   waitlist: {
     path: "/waitlist",
   },
+  // The legal pages, linked from the footer and sign-in (public)
+  terms: {
+    path: "/terms",
+  },
+  privacy: {
+    path: "/privacy",
+  },
   // Signing in and signing up: one flow, branching on whether the email has
   // an account
   auth: {
@@ -43,7 +50,12 @@ export const NEXT_PARAM = "next";
  * the param can't be used to send people off-site.
  */
 export function afterSignInPath(next: string | null | undefined) {
-  if (next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\")) {
+  if (
+    next &&
+    next.startsWith("/") &&
+    !next.startsWith("//") &&
+    !next.startsWith("/\\")
+  ) {
     return next;
   }
   return AppRoutes.home.path;
