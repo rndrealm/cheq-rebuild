@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import {
+  ContactLink,
   LegalList,
   LegalPage,
   LegalSection,
 } from "@/components/legal/legal-page";
-import { LEGAL_CONTACT, LEGAL_UPDATED } from "@/components/legal/contact";
+import { LEGAL_UPDATED } from "@/components/legal/contact";
 
 export const metadata: Metadata = {
   title: "Privacy Policy · Cheq",
@@ -117,7 +118,7 @@ export default function Page() {
           You can ask us for a copy of your data, to correct it, or to delete
           it, and you can change your username in Cheq. Depending on where you
           live, you may have other rights over your data too. Write to us at{" "}
-          {LEGAL_CONTACT} and we’ll respond within 30 days.
+          <ContactLink /> and we’ll respond within 30 days.
         </p>
       </LegalSection>
 
@@ -146,7 +147,9 @@ export default function Page() {
       </LegalSection>
 
       <LegalSection title="Contact">
-        <p>Questions about your privacy? Write to us at {LEGAL_CONTACT}.</p>
+        <p>
+          Questions about your privacy? Write to us at <ContactLink />.
+        </p>
       </LegalSection>
     </LegalPage>
   );
