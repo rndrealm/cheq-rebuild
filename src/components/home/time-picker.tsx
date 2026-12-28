@@ -44,6 +44,9 @@ const WIDTH = 2 * (RADIUS * Math.sin(rad(END)) + BAND / 2);
 const HEIGHT = TOP + RADIUS * (1 - Math.cos(rad(END))) + BAND / 2 + 2;
 // Numbers fade out by this distance from the top
 const FADE = 3.6;
+// ...and blur from BLUR_FROM numbers out, up to BLUR_MAX px at the fade
+const BLUR_FROM = 1;
+const BLUR_MAX = 1.6;
 const point = (deg: number) => ({
   x: WIDTH / 2 + RADIUS * Math.sin(rad(deg)),
   y: TOP + RADIUS * (1 - Math.cos(rad(deg))),
@@ -246,7 +249,8 @@ function NumberArc({
   const typed = useRef({ text: "", at: 0 });
   const type = (digit: string) => {
     const now = performance.now();
-    let text = now - typed.current.at < 1000 ? typed.current.text + digit : digit;
+    let text =
+      now - typed.current.at < 1000 ? typed.current.text + digit : digit;
     if (Number(text) > (count - 1) * step) text = digit;
     typed.current = { text, at: now };
     goTo(Math.round(Number(text) / step) % count);
@@ -376,7 +380,7 @@ function NumberArc({
       {[-1, 1].map((by) => {
         const p = point(by * END);
         return (
-          <button
+          <motion.button
             key={by}
             type="button"
             // Keyboard users have the arrow keys; keep focus on the spinbutton
@@ -384,6 +388,10 @@ function NumberArc({
             aria-label={by < 0 ? "Previous" : "Next"}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => stepBy(by)}
+            // whileTap, not :active: the cancelled mousedown can stop :active
+            // from applying
+            whileTap={{ scale: 0.92 }}
+            transition={{ type: "spring", duration: 0.2, bounce: 0 }}
             className={cn(
               "absolute flex size-6.5 cursor-pointer items-center justify-center rounded-full",
               colours.arrow,
@@ -393,7 +401,7 @@ function NumberArc({
             <span className={cn("flex", by > 0 && "rotate-180")}>
               <ArcChevronIcon />
             </span>
-          </button>
+          </motion.button>
         );
       })}
     </motion.div>
@@ -419,6 +427,11 @@ function ArcNumber({
   const y = useTransform(d, (d) => RADIUS * (1 - Math.cos(rad(d * STEP))));
   const rotate = useTransform(d, (d) => d * STEP);
   const opacity = useTransform(d, (d) => Math.max(0, 1 - (d / FADE) ** 2));
+  // A progressive blur towards the arc's ends
+  const filter = useTransform(d, (d) => {
+    const t = Math.max(0, Math.abs(d) - BLUR_FROM) / (FADE - BLUR_FROM);
+    return `blur(${(Math.min(1, t) * BLUR_MAX).toFixed(2)}px)`;
+  });
   // Hidden ones mustn't catch clicks below the arc
   const visibility = useTransform(d, (d) =>
     Math.abs(d) < FADE ? "visible" : "hidden",
@@ -440,6 +453,7 @@ function ArcNumber({
         y,
         rotate,
         opacity,
+        filter,
         visibility,
         scale,
         color,
