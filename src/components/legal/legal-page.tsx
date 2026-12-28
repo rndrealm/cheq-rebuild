@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { LEGAL_CONTACT } from "./contact";
 
 // A text page: its title and when it last changed, then its sections
 export function LegalPage({
@@ -56,4 +57,9 @@ export function LegalList({ children }: { children: React.ReactNode }) {
       {children}
     </ul>
   );
+}
+
+// The contact address, as a link that opens an email to it
+export function ContactLink() {
+  return <a href={`mailto:${LEGAL_CONTACT}`}>{LEGAL_CONTACT}</a>;
 }

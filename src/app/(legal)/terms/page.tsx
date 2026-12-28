@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  ContactLink,
   LegalList,
   LegalPage,
   LegalSection,
 } from "@/components/legal/legal-page";
-import { LEGAL_CONTACT, LEGAL_UPDATED } from "@/components/legal/contact";
+import { LEGAL_UPDATED } from "@/components/legal/contact";
 import { AppRoutes } from "@/lib/routes";
 import {
   CHALLENGE_EXPIRY_MS,
@@ -166,7 +167,9 @@ export default function Page() {
       </LegalSection>
 
       <LegalSection title="Contact">
-        <p>Questions about these terms? Write to us at {LEGAL_CONTACT}.</p>
+        <p>
+          Questions about these terms? Write to us at <ContactLink />.
+        </p>
       </LegalSection>
     </LegalPage>
   );
