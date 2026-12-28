@@ -14,6 +14,10 @@ export const AppRoutes = {
   privacy: {
     path: "/privacy",
   },
+  // What's new, newest first (public)
+  changelog: {
+    path: "/changelog",
+  },
   // Signing in and signing up: one flow, branching on whether the email has
   // an account
   auth: {

@@ -65,9 +65,12 @@ const Footer = () => {
                   </Link>
                 </li>
                 <li>
-                  <PendingLink className="text-white/90 leading-5 tracking-[-0.065px] font-inter text-sm">
+                  <Link
+                    href={AppRoutes.changelog.path}
+                    className="text-white/90 leading-5 tracking-[-0.065px] font-inter text-sm hover:text-white"
+                  >
                     Changelog
-                  </PendingLink>
+                  </Link>
                 </li>
               </ul>
             </div>
