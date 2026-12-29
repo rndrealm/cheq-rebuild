@@ -100,14 +100,32 @@ const allo = localFont({
   style: "normal",
 });
 
+// The live site's address. Social sites need absolute URLs for share media
+const SITE_URL = process.env.NEXT_PUBLIC_APP_URL
+  ? new URL(process.env.NEXT_PUBLIC_APP_URL)
+  : undefined;
+
 export const metadata: Metadata = {
-  // Makes the share image URLs absolute, which social sites need
-  metadataBase: process.env.NEXT_PUBLIC_APP_URL
-    ? new URL(process.env.NEXT_PUBLIC_APP_URL)
-    : undefined,
+  metadataBase: SITE_URL,
   title: "Cheq",
   description:
     "Predict token prices, challenge friends, and climb the leaderboard.",
+  // Sites that play shared videos show this; the rest fall back to the
+  // opengraph-image
+  openGraph: {
+    videos: [
+      {
+        // Next doesn't resolve video URLs against metadataBase, so build the
+        // absolute URL here
+        url: SITE_URL
+          ? new URL("/media/og/cheq-spin.mp4", SITE_URL)
+          : "/media/og/cheq-spin.mp4",
+        type: "video/mp4",
+        width: 1200,
+        height: 630,
+      },
+    ],
+  },
 };
 
 export default function RootLayout({
