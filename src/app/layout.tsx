@@ -101,6 +101,10 @@ const allo = localFont({
 });
 
 export const metadata: Metadata = {
+  // Makes the share image URLs absolute, which social sites need
+  metadataBase: process.env.NEXT_PUBLIC_APP_URL
+    ? new URL(process.env.NEXT_PUBLIC_APP_URL)
+    : undefined,
   title: "Cheq",
   description:
     "Predict token prices, challenge friends, and climb the leaderboard.",
