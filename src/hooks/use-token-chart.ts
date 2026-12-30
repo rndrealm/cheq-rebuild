@@ -25,12 +25,13 @@ const CHECK_MS = 30_000;
  * live: the last point follows the market snapshot (updated every 30s by the
  * cron), and each requested range is refetched once its server cache expires
  * so the window moves forward. Refreshing pauses while the tab is hidden.
+ * With `enabled` false it fetches and subscribes to nothing, and stays empty.
  */
-export function useTokenChart(symbol: string) {
+export function useTokenChart(symbol: string, enabled = true) {
   // Candles per `${symbol}:${interval}`.
   const [series, setSeries] = useState<Record<string, Candle[]>>({});
   const getChartData = useAction(api.tokens.getChartData);
-  const stats = useTokenStats(symbol);
+  const stats = useTokenStats(symbol, enabled);
 
   const requested = useRef(new Set<string>());
   const inFlight = useRef(new Set<string>());
@@ -58,12 +59,13 @@ export function useTokenChart(symbol: string) {
 
   const fetchInterval = useCallback(
     async (interval: string) => {
+      if (!enabled) return;
       const key = `${symbol}:${interval}`;
       if (requested.current.has(key)) return;
       requested.current.add(key);
       await load(interval);
     },
-    [symbol, load],
+    [symbol, load, enabled],
   );
 
   // Refetch requested ranges whose cache has expired (or whose fetch failed).

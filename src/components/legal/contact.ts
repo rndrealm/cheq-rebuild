@@ -1,5 +1,5 @@
-// The address people write to about the terms, privacy and their data,
-// shown on the legal pages
+// Cheq's official address: what people write to about the terms, privacy and
+// their data (the legal pages), and the footer's mail link
 export const LEGAL_CONTACT = "hello@usecheq.com";
 
 // When the terms and privacy policy last changed, shown on both pages

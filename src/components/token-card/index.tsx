@@ -31,6 +31,7 @@ import { BetDialog, type BetDirection } from "./bet-dialog";
 import { useTilt } from "@/hooks/use-tilt";
 import { useChartInteraction } from "@/hooks/use-chart-interaction";
 import { useTokenChart } from "@/hooks/use-token-chart";
+import { useDemoTokenChart } from "@/hooks/use-demo-token-chart";
 
 export type TokenCardVariant = "default" | "hero";
 
@@ -59,9 +60,11 @@ export function TokenCard({
 
   const { elRef: tooltipRef, addVelocity } = useTilt();
 
-  const { data: chartDataMap, fetchInterval } = useTokenChart(
-    bet.token.symbol,
-  );
+  // The landing page's demo card runs on made-up prices, never the market
+  const demo = variant === "hero";
+  const liveChart = useTokenChart(bet.token.symbol, !demo);
+  const demoChart = useDemoTokenChart(demo);
+  const { data: chartDataMap, fetchInterval } = demo ? demoChart : liveChart;
   const currentChartData = chartDataMap[activeInterval] ?? null;
 
   // What had focus when the bet form opened, to return to when it closes.
@@ -199,9 +202,7 @@ export function TokenCard({
               {/* The landing page's demo bet has no page, so there it isn't a link */}
               <SummaryWrapper
                 href={
-                  variant === "hero"
-                    ? null
-                    : AppRoutes.betDetail.path(bet._id)
+                  variant === "hero" ? null : AppRoutes.betDetail.path(bet._id)
                 }
                 className="flex flex-col"
               >
@@ -372,7 +373,9 @@ export function TokenCard({
                   <div
                     className={cn(
                       "absolute inset-0 flex flex-col items-center gap-2 transition-opacity duration-200",
-                      hasPrice ? "pointer-events-none opacity-0" : "opacity-100",
+                      hasPrice
+                        ? "pointer-events-none opacity-0"
+                        : "opacity-100",
                     )}
                   >
                     <div className="h-10 w-36 animate-pulse rounded-lg bg-fg-base/10" />
@@ -390,7 +393,9 @@ export function TokenCard({
                     >
                       <span ref={priceTextRef} className="inline-block">
                         <CharSlide
-                          text={hasPrice ? formatPrice(crosshair.price) : "$0.00"}
+                          text={
+                            hasPrice ? formatPrice(crosshair.price) : "$0.00"
+                          }
                           className="whitespace-nowrap text-[32px] font-semibold leading-10 text-fg-base"
                         />
                       </span>
