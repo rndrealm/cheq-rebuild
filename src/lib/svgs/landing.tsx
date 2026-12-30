@@ -42,6 +42,33 @@ export const TwitterIcon = () => (
   </svg>
 );
 
+export const MailIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="18"
+    height="14"
+    fill="none"
+    viewBox="0 0 18 14"
+  >
+    <rect
+      x="0.75"
+      y="0.75"
+      width="16.5"
+      height="12.5"
+      rx="2.25"
+      stroke="#fff"
+      strokeWidth="1.5"
+    />
+    <path
+      d="m1.5 2 7.5 5.5L16.5 2"
+      stroke="#fff"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
 export const InstagramIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -67,8 +94,14 @@ export const WheelPauseIcon = () => (
     fill="none"
     viewBox="0 0 14 14"
   >
-    <path d="M2.33333 3.5C2.33333 2.5335 3.11684 1.75 4.08333 1.75C5.04983 1.75 5.83333 2.5335 5.83333 3.5V10.5C5.83333 11.4665 5.04983 12.25 4.08333 12.25C3.11684 12.25 2.33333 11.4665 2.33333 10.5V3.5Z" fill="currentColor" />
-    <path d="M8.16667 3.5C8.16667 2.5335 8.95014 1.75 9.91667 1.75C10.8832 1.75 11.6667 2.5335 11.6667 3.5V10.5C11.6667 11.4665 10.8832 12.25 9.91667 12.25C8.95014 12.25 8.16667 11.4665 8.16667 10.5V3.5Z" fill="currentColor" />
+    <path
+      d="M2.33333 3.5C2.33333 2.5335 3.11684 1.75 4.08333 1.75C5.04983 1.75 5.83333 2.5335 5.83333 3.5V10.5C5.83333 11.4665 5.04983 12.25 4.08333 12.25C3.11684 12.25 2.33333 11.4665 2.33333 10.5V3.5Z"
+      fill="currentColor"
+    />
+    <path
+      d="M8.16667 3.5C8.16667 2.5335 8.95014 1.75 9.91667 1.75C10.8832 1.75 11.6667 2.5335 11.6667 3.5V10.5C11.6667 11.4665 10.8832 12.25 9.91667 12.25C8.95014 12.25 8.16667 11.4665 8.16667 10.5V3.5Z"
+      fill="currentColor"
+    />
   </svg>
 );
 

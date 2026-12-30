@@ -1,4 +1,5 @@
-import { InstagramIcon, TwitterIcon } from "@/lib/svgs/landing";
+import { InstagramIcon, MailIcon, TwitterIcon } from "@/lib/svgs/landing";
+import { LEGAL_CONTACT } from "@/components/legal/contact";
 import { FooterModels } from "./footer-models/footer-models";
 import { PendingLink } from "./pending-link";
 import React from "react";
@@ -85,6 +86,13 @@ const Footer = () => {
               <PendingLink label="Cheq on Instagram" className={SOCIAL_LINK}>
                 <InstagramIcon />
               </PendingLink>
+              <a
+                href={`mailto:${LEGAL_CONTACT}`}
+                aria-label={`Email Cheq at ${LEGAL_CONTACT}`}
+                className={SOCIAL_LINK}
+              >
+                <MailIcon />
+              </a>
             </div>
           </div>
         </div>

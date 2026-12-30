@@ -41,6 +41,19 @@ const FRICTION = 2.5; // per second
 const MIN_LAND = 0.35;
 const MAX_LAND = 1.1;
 const TURN = Math.PI * 2;
+// At rest, each model turns slowly on its own: about 16s a turn for the
+// first, a little slower for each after it. It eases in some seconds after
+// the last hover, drag or landing; the flat ones start at different times
+// (REST_DELAY, by name), so they never turn in step.
+const REST_SPIN = 0.4; // radians per second
+const REST_SPREAD = 0.12; // each model this much slower than the one before
+const REST_DELAY: Record<(typeof MODELS)[number], number> = {
+  "arrow-up": 1.2,
+  logo: 3.5,
+  basketball: 1.2,
+  token: 6,
+};
+const REST_EASE = 1.5; // per second, for MathUtils.damp
 
 // The throw's speed is the fastest the drag moved in its last SAMPLE_WINDOW
 // ms. A hand slows down just before letting go, so the last move alone (or
@@ -127,6 +140,9 @@ function Model({
   // The drag's recent angles, to read the throw's speed from at release
   const samples = useRef<{ t: number; angle: number }[]>([]);
   const landing = useRef<Landing | null>(null);
+  // The rest spin's current speed, and how long the model has been left alone
+  const spin = useRef(0);
+  const quiet = useRef(0);
 
   // Centred and scaled so its larger side fills the slot.
   const fit = useMemo(() => {
@@ -165,6 +181,19 @@ function Model({
       if (land.elapsed === land.duration) landing.current = null;
     }
 
+    // Left alone: the slow rest spin eases in; a hover eases it out
+    const resting =
+      animate && !drag.current && !landing.current && !hovered.current;
+    quiet.current = resting ? quiet.current + dt : 0;
+    const restSpeed = REST_SPIN / (1 + index * REST_SPREAD);
+    spin.current = MathUtils.damp(
+      spin.current,
+      quiet.current > REST_DELAY[name] ? restSpeed : 0,
+      REST_EASE,
+      dt,
+    );
+    if (!drag.current && !landing.current) angle.current += spin.current * dt;
+
     spinner.current?.quaternion.setFromAxisAngle(axis, angle.current);
   });
 
@@ -189,6 +218,8 @@ function Model({
         drag.current = { x: e.clientX, y: e.clientY, t: e.timeStamp };
         samples.current = [{ t: e.timeStamp, angle: angle.current }];
         landing.current = null;
+        // A grab stops the rest spin at once
+        spin.current = 0;
         setCursor("grabbing");
       }}
       onPointerMove={(e) => {
