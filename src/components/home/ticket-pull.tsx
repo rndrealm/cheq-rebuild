@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { barVariants, stackVariants, tokenVariants } from "@/lib/variants";
 import { Ticket, TICKET_BODY_WIDTH } from "@/components/ticket/ticket";
 import { useState } from "react";
+import { INK_END_RANGE, useInkGrey } from "@/components/home/scroll-ink";
 
 const tokenData = [
   { id: 1, icon: <AaveIcon /> },
@@ -46,6 +47,8 @@ export const TicketPull = () => {
     threshold: PULL_TRIGGER,
   });
   const barD = useTransform(pull, barPath);
+  // In Section1's text, the tokens stay grey until the ink reaches the end
+  const tokenFilter = useInkGrey(INK_END_RANGE);
 
   return (
     <motion.div
@@ -53,7 +56,11 @@ export const TicketPull = () => {
       initial={false}
       animate={open ? "open" : "closed"}
     >
-      <motion.div className="absolute inset-0 z-0" variants={stackVariants}>
+      <motion.div
+        className="absolute inset-0 z-0"
+        variants={stackVariants}
+        style={{ filter: tokenFilter }}
+      >
         {tokenData.map((token, i) => (
           <motion.div
             key={token.id}
