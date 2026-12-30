@@ -211,6 +211,11 @@
   --landing-muted: #646464;
   --landing-cta: #0b0b0b;
   --landing-cta-fg: #ffffff;
+  --landing-button: #f5f5f5;
+  --landing-button-hover: #efefef;
+  --landing-button-fg: #737373;
+  --landing-kbd: #ebebeb;
+  --landing-kbd-fg: #c2c2c2;
   --landing-pull-bar: #eeedec;
   --landing-cutout: #f6f5f3;
   --landing-ticket-face: #ffffff;
