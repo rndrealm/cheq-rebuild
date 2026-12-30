@@ -23,7 +23,7 @@ export const DEMO_BET: FeedBet = {
   type: "up_down",
   status: "active",
   token: {
-    symbol: "SOL",
+    symbol: "AAVE",
   },
   betTerms: { direction: "up" },
   creatorWager: 50,
