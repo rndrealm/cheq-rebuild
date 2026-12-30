@@ -15,6 +15,13 @@ export const WREATH_SRC = "/models/wreath/wreath.glb";
 // The token, shrunk to 256px like the trophy (about 3.5 MB instead of 20):
 // its card is only 136px tall.
 export const TOKEN_SRC = "/models/token/token.glb";
+// The @, which has no textures. As delivered it had 205k vertices (9.3 MB);
+// simplified to 58k, with no visible difference at its 215px card, and
+// compressed (661 KB):
+//   gltf-transform weld at.glb welded.glb
+//   gltf-transform simplify welded.glb simple.glb --ratio 0.25 --error 0.005
+//   gltf-transform meshopt simple.glb at.glb
+export const AT_SRC = "/models/at/at.glb";
 // The privacy shield, as delivered: it has no textures to shrink.
 export const SHIELD_SRC = "/models/shield/shield.glb";
 // The cash pile, as delivered: no textures. Idle loop only, like the wreath.

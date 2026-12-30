@@ -3,14 +3,24 @@ import React, { useState } from "react";
 import LearnSheet from "./learn-sheet";
 import { MONEY_SRC, TOKEN_SRC, Trophy, USDC_SRC } from "./trophy/trophy";
 import { AnimatePresence } from "motion/react";
+import { ParallaxBlock } from "./parallax-block";
+import { TOKEN_STICKER_SET, TOKEN_STICKERS } from "./block-stickers";
 
 // The money and USDC take turns: both clips (4.8s) drop their pieces in, rest,
 // and from 3.4s drop them out of the card. The coins start falling in as the
 // money falls out, then the money returns as the coins leave, every 6.8s.
 // Module-level so the objects keep their identity between renders.
 const CASH_TURN = 3.4;
-const MONEY_SEQUENCE = { group: "credits-cash", offset: 0, cycle: CASH_TURN * 2 };
-const USDC_SEQUENCE = { group: "credits-cash", offset: CASH_TURN, cycle: CASH_TURN * 2 };
+const MONEY_SEQUENCE = {
+  group: "credits-cash",
+  offset: 0,
+  cycle: CASH_TURN * 2,
+};
+const USDC_SEQUENCE = {
+  group: "credits-cash",
+  offset: CASH_TURN,
+  cycle: CASH_TURN * 2,
+};
 // With reduced motion, both show their resting pile
 const CASH_STILL_AT = 3;
 // Both drawn a little bigger than the embed's default fit (1)
@@ -68,9 +78,16 @@ const Section3 = () => {
               </div>
             </div>
             <div className="flex flex-col gap-5">
-              <div className="w-full h-34 bg-[#7EEB84] rounded-[30px] overflow-hidden">
+              {/* The coin over the trophy's stickers; both follow the pointer
+                  at different depths */}
+              <ParallaxBlock
+                stickers={TOKEN_STICKERS}
+                set={TOKEN_STICKER_SET}
+                color="#7EEB84"
+                className="w-full h-34 rounded-[30px]"
+              >
                 <Trophy src={TOKEN_SRC} />
-              </div>
+              </ParallaxBlock>
               {/* Backgrounds: a light shade of the model's core colour, 18% of
                   it on white (money: bill green #039256; USDC: coin blue
                   #2675CA, both from the GLBs) */}

@@ -1,5 +1,7 @@
 import React from "react";
-import { SHIELD_SRC, Trophy, WREATH_SRC } from "./trophy/trophy";
+import { AT_SRC, SHIELD_SRC, Trophy, WREATH_SRC } from "./trophy/trophy";
+import { ParallaxBlock } from "./parallax-block";
+import { AT_STICKER_SET, AT_STICKERS } from "./block-stickers";
 
 const Leaderboard = () => {
   return (
@@ -48,7 +50,18 @@ const Leaderboard = () => {
             <div className="bg-[#0B0B0B05] rounded-[30px] w-full h-53.75 max-md:flex-1 overflow-hidden">
               <Trophy src={WREATH_SRC} />
             </div>
-            <div className="bg-[#0B0B0B05] rounded-[30px] w-full h-53.75 max-md:flex-1" />
+            {/* The @ over the team's username stickers; both follow the
+                pointer at different depths. Dark, like Section3's #111111
+                card. */}
+            <ParallaxBlock
+              stickers={AT_STICKERS}
+              set={AT_STICKER_SET}
+              color="#111111"
+              glow={0.12}
+              className="rounded-[30px] w-full h-53.75 max-md:flex-1"
+            >
+              <Trophy src={AT_SRC} />
+            </ParallaxBlock>
           </div>
         </div>
       </div>

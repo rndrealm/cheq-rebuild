@@ -18,6 +18,7 @@ export function ModelCycle({
   padding,
   label,
   colors,
+  onShow,
   className,
   children,
 }: {
@@ -34,6 +35,9 @@ export function ModelCycle({
   label: string;
   /** A background per model, matching srcs; it fades as the models swap */
   colors?: readonly string[];
+  /** Told the index of each model as it comes in, for a background drawn
+      elsewhere (e.g. under a ParallaxBlock's stickers) */
+  onShow?: (index: number) => void;
   className?: string;
   /** Drawn over the background and under the models (e.g. stickers) */
   children?: ReactNode;
@@ -42,6 +46,11 @@ export function ModelCycle({
   // The first turn shows srcs[shift]
   const [shown, setShown] = useState(shift % srcs.length);
   const near = useInView(ref, { once: true, margin: "200px 0px" });
+  // Read when a model comes in, so a new callback doesn't remount the canvas
+  const onShowRef = useRef(onShow);
+  useEffect(() => {
+    onShowRef.current = onShow;
+  });
 
   useEffect(() => {
     if (!near) return;
@@ -58,7 +67,10 @@ export function ModelCycle({
           pick: (turn: number) => (turn + shift) % srcs.length,
           padding,
           label,
-          onShow: setShown,
+          onShow: (index: number) => {
+            setShown(index);
+            onShowRef.current?.(index);
+          },
         });
         cycle.ready.catch(() => {});
       } catch {
